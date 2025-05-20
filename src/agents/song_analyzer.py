@@ -12,7 +12,7 @@ from datetime import datetime
 load_dotenv()
 
 from src.config import API_KEY, ENDPOINT, DEPLOYMENT
-from src.models.schema import StructureModel
+from src.utils.schemas import StructureModel
 from src.utils.web_search import web_search_context, get_song_query
 from src.utils.logging_config import setup_logger
 

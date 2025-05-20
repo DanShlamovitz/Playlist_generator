@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from src.config import FAISS_INDEX_PATH
-from src.models.embedding_store import EmbeddingStore
+from src.utils.embedding_store import EmbeddingStore
 from src.agents.query_analyzer import QueryAnalyzer
 
 async def find_similar_songs(query: str, k: int = 5) -> List[Dict[str, Any]]:

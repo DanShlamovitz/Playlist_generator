@@ -11,7 +11,7 @@ from datetime import datetime
 # Load environment variables
 load_dotenv()
 
-from src.models.schema import StructureModel
+from src.utils.schemas import StructureModel
 from src.agents.query_enricher import QueryEnricher
 from src.utils.logging_config import setup_logger
 

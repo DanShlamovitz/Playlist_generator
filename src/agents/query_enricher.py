@@ -10,7 +10,7 @@ from datetime import datetime
 # Load environment variables
 load_dotenv()
 
-from src.models.schema import EnrichedQueryResponse
+from src.utils.schemas import EnrichedQueryResponse
 from src.utils.logging_config import setup_logger
 
 # Configure logging

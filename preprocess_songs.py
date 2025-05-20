@@ -15,7 +15,7 @@ import time
 load_dotenv()
 
 from src.agents.song_analyzer import SongAnalyzer
-from src.models.embedding_store import EmbeddingStore
+from src.utils.embedding_store import EmbeddingStore
 from src.config import SONGS_CSV_PATH, DATA_DIR
 
 # Configure logging
