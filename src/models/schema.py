@@ -1,6 +1,9 @@
 from pydantic import BaseModel, Field
 from typing import Optional, Literal
 
+
+
+#hay que ver que onda el schema del modelo estructurado para ver si necesita elmsmo thinkikg o otro 
 class EnrichedQueryResponse(BaseModel):
     """Model for the enriched query response."""
     enriched_text: str = Field(default="", description="The enriched query text with additional musical context")
