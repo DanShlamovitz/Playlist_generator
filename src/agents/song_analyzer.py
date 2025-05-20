@@ -14,7 +14,7 @@ load_dotenv()
 from src.config import API_KEY, ENDPOINT, DEPLOYMENT
 from src.utils.schemas import StructureModel
 from src.utils.web_search import web_search_context, get_song_query
-from src.utils.logging_config import setup_logger
+from src.utils.logging_config import setup_logger, log_preprocessing
 
 # Configure logging
 logger = setup_logger('song_analyzer', 'preprocessing.log')
@@ -63,7 +63,9 @@ class SongAnalyzer:
         
         needs_web_search = initial_response.thinking == "needs_more_info"
         
+        # Check if we need more information
         if needs_web_search:
+            # Generate search query and get context
             query = get_song_query(song_data)
             context = await web_search_context(query)
             
@@ -97,15 +99,7 @@ class SongAnalyzer:
             if value is None:
                 response_dict[key] = ""
         
-        # Log preprocessing information with line breaks
-        if needs_web_search: status = "Necesito más información"
-        else:  status = "Tengo suficiente información"
-            
-        logger.info(f"""
-                        Canción: {song_name}
-                        Estado: {status}
-                        Preprocesamiento:
-                        {json.dumps(response_dict, indent=2, ensure_ascii=False)}
-                    """)
+        # Log preprocessing information
+        log_preprocessing(logger, song_name, needs_web_search, response_dict)
                 
         return response_dict 

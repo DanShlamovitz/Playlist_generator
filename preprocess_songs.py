@@ -16,18 +16,11 @@ load_dotenv()
 
 from src.agents.song_analyzer import SongAnalyzer
 from src.utils.embedding_store import EmbeddingStore
-from src.config import SONGS_CSV_PATH, DATA_DIR
+from src.config import SONGS_CSV_PATH
+from src.utils.logging_config import setup_logger
 
 # Configure logging
-log_file = os.path.join(DATA_DIR, 'preprocess.log')
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(message)s',  # Simplified format
-    handlers=[
-        logging.FileHandler(log_file, mode='w'),  # Only write to file
-    ]
-)
-logger = logging.getLogger(__name__)
+logger = setup_logger('batch_processor', 'preprocessing.log')
 
 def format_song_result(song_name: str, result: Dict[str, Any], processing_time: float, needed_web_search: bool) -> str:
     """Format song processing result for logging."""
@@ -40,7 +33,7 @@ def format_song_result(song_name: str, result: Dict[str, Any], processing_time: 
             Result:
             {json.dumps(result, indent=2, ensure_ascii=False)}
             {'='*50}
-    """
+            """
 
 def handle_song_completion(task, song_name: str, start_time: float):
     """Handle song completion and log results."""
@@ -62,7 +55,7 @@ async def process_songs(songs_df: pd.DataFrame, batch_size: int = 10) -> List[Di
     Returns:
         List[Dict[str, Any]]: List of processed song data
     """
-    logger.info(f"Starting processing of {len(songs_df)} songs at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+    logger.info(f"Iniciando procesamiento de {len(songs_df)} canciones\n{'='*80}")
     
     analyzer = SongAnalyzer()
     processed_songs = []
@@ -83,17 +76,13 @@ async def process_songs(songs_df: pd.DataFrame, batch_size: int = 10) -> List[Di
             # Filter out any exceptions and None results
             valid_results = [r for r in batch_results if r is not None and not isinstance(r, Exception)]
             processed_songs.extend(valid_results)
-
     
     # Log final summary
-    logger.info(f"""
-                    {'='*50}
-                    Processing Summary:
-                    Total processed: {len(processed_songs)}/{len(songs_df)}
-                    Failed songs: {len(failed_songs)}
-                    {f"Failed song names:\n" + "\n".join(f"- {song}" for song in failed_songs) if failed_songs else ""}
-                    {'='*50}
-                """)
+    if failed_songs:
+        logger.info(f"""
+Canciones fallidas: {len(failed_songs)}
+{"\n".join(f"• {song}" for song in failed_songs)}
+{'='*80}""")
     
     return processed_songs
 
@@ -110,9 +99,7 @@ async def main():
     for song_data in processed_songs:
         embedding_store.insert(song_data)
         
-    logger.info("All data stored in FAISS index.")
-
-    return
+    logger.info("Proceso completado: datos almacenados en índice FAISS\n" + "="*80)
 
 if __name__ == "__main__":
     asyncio.run(main()) 

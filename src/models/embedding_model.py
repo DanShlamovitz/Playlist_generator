@@ -31,18 +31,15 @@ class EmbeddingModel:
         Returns:
             np.ndarray: Array of embeddings
         """
-        # Convert single text to list for batch processing
         if isinstance(text, str):
             text = [text]
         
-        # Get embeddings
         embeddings = self.model.encode(
             text,
             convert_to_numpy=True,
             normalize_embeddings=normalize
         )
         
-        # If single text, return single embedding
         if len(text) == 1:
             return embeddings.reshape(1, -1)
         

@@ -3,22 +3,13 @@ import logging
 import json
 from datetime import datetime
 
-class JsonFormatter(logging.Formatter):
-    def format(self, record):
-        if isinstance(record.msg, dict):
-            return json.dumps(record.msg, ensure_ascii=False)
-        return json.dumps({
-            "message": record.getMessage(),
-            "timestamp": datetime.now().isoformat()
-        }, ensure_ascii=False)
-
 def setup_logger(logger_name: str, log_file: str) -> logging.Logger:
     """
-    Set up a logger with JSON formatting that ensures the logs directory exists.
+    Set up a logger with file handler that ensures the logs directory exists.
     
     Args:
         logger_name (str): Name of the logger
-        log_file (str): Name of the log file (e.g., 'song_analysis.log')
+        log_file (str): Name of the log file (e.g., 'preprocessing.log')
         
     Returns:
         logging.Logger: Configured logger instance
@@ -41,11 +32,20 @@ def setup_logger(logger_name: str, log_file: str) -> logging.Logger:
     file_handler = logging.FileHandler(log_path, mode='w', encoding='utf-8')
     file_handler.setLevel(logging.INFO)
     
-    # Create formatter
-    formatter = JsonFormatter()
+    # Create formatter that includes timestamp
+    formatter = logging.Formatter('%(message)s')
     file_handler.setFormatter(formatter)
     
     # Add handler to logger
     logger.addHandler(file_handler)
     
-    return logger 
+    return logger
+
+def log_preprocessing(logger: logging.Logger, song_name: str, needs_web_search: bool, result: dict):
+    """Helper function to format preprocessing logs."""
+    logger.info(f"""
+Canción: {song_name}
+Estado: {"Necesito más información" if needs_web_search else "Tengo suficiente información"}
+Resultado:
+{json.dumps(result, indent=2, ensure_ascii=False)}
+{'='*80}""") 
