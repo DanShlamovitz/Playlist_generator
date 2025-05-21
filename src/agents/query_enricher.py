@@ -7,13 +7,11 @@ import logging
 import time
 from datetime import datetime
 
-# Load environment variables
 load_dotenv()
 
 from src.utils.schemas import EnrichedQueryResponse
 from src.utils.logging_config import setup_logger
 
-# Configure logging
 logger = setup_logger('query_enricher', 'preprocessing.log')
 
 class QueryEnricher:
@@ -61,7 +59,6 @@ class QueryEnricher:
             response_model=EnrichedQueryResponse
         )
         
-        # Log the original query and enriched result
         logger.info({
             "query_original": query,
             "resultado_preprocesamiento": response.enriched_text

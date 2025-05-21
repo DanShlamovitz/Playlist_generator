@@ -8,14 +8,12 @@ import logging
 import time
 from datetime import datetime
 
-# Load environment variables
 load_dotenv()
 
 from src.utils.schemas import StructureModel
 from src.utils.web_search import web_search_context, get_song_query
 from src.utils.logging_config import setup_logger, log_preprocessing
 
-# Configure logging
 logger = setup_logger('song_analyzer', 'preprocessing.log')
 
 class SongAnalyzer:
@@ -93,7 +91,6 @@ class SongAnalyzer:
         else:
             response_dict = initial_response.model_dump()
         
-        # Handle None values
         for key, value in response_dict.items():
             if value is None:
                 response_dict[key] = ""
