@@ -57,7 +57,7 @@ class QueryEnricher:
                 }
             ],
             max_tokens=1000,
-            temperature=0.7,
+            temperature=0.2,
             response_model=EnrichedQueryResponse
         )
         

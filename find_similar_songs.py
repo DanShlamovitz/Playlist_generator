@@ -47,7 +47,7 @@ async def find_similar_songs(query: str, k: int = 5) -> List[Dict[str, Any]]:
         str(structured_query.get('message', '')),
     ]).strip()
     
-    # Search using the structured query
+    
     embedding_store = EmbeddingStore()
     results = embedding_store.search(search_text, k)
     
@@ -76,10 +76,7 @@ async def main():
     args = parser.parse_args()
     
     similar_songs = await find_similar_songs(args.query, args.num_results)
-    
-    if not similar_songs:
-        print("No se encontraron canciones similares.")
-        return
+
     
     # Print results to console
     print("\nCanciones similares encontradas:")

@@ -79,17 +79,17 @@ async def process_songs(songs_df: pd.DataFrame, batch_size: int = 10) -> List[Di
     
     # Log final summary
     if failed_songs:
-        logger.info(f"""
-Canciones fallidas: {len(failed_songs)}
-{"\n".join(f"• {song}" for song in failed_songs)}
-{'='*80}""")
+        logger.info(f'''
+        Canciones fallidas: {len(failed_songs)}
+        {"\n".join(f"• {song}" for song in failed_songs)}
+        {'='*80}''')
     
     return processed_songs
 
 async def main():
     """Main function to process songs and store embeddings."""
     parser = argparse.ArgumentParser(description="Process songs and store in FAISS database")
-    parser.add_argument("--batch-size", type=int, default=10, help="Number of songs to process in parallel")
+    parser.add_argument("--batch-size", type=int, default=1, help="Number of songs to process in parallel")
     
     args = parser.parse_args()
     songs_df = pd.read_csv(SONGS_CSV_PATH)
