@@ -39,7 +39,7 @@ class QueryAnalyzer:
             Dict[str, Any]: Structured query matching the song schema
         """
         enriched_query = await self.enricher.enrich_query(query)
-        
+        logger.info(f"Query after enrichment: {enriched_query}")
         response = await self.client.chat.completions.create(
             model=os.getenv('AZURE_DEPLOYMENT'),
             messages=[

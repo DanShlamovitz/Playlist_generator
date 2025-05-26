@@ -43,9 +43,14 @@ def setup_logger(logger_name: str, log_file: str) -> logging.Logger:
 
 def log_preprocessing(logger: logging.Logger, song_name: str, needs_web_search: bool, result: dict):
     """Helper function to format preprocessing logs."""
+    status = "✓ Web Search Used" if needs_web_search else "✓ Direct Analysis"
     logger.info(f"""
+{'='*80}
+Procesamiento de canción completado
+{'='*80}
 Canción: {song_name}
-Estado: {"Necesito más información" if needs_web_search else "Tengo suficiente información"}
-Resultado:
+Estado: {status}
+
+Resultado completo:
 {json.dumps(result, indent=2, ensure_ascii=False)}
 {'='*80}""") 

@@ -13,6 +13,7 @@ load_dotenv()
 
 from src.config import FAISS_INDEX_PATH
 from src.utils.embedding_store import EmbeddingStore
+from src.utils.multi_embedding_store import MultiEmbeddingStore
 from src.agents.query_analyzer import QueryAnalyzer
 from src.utils.logging_config import setup_logger
 
@@ -48,7 +49,7 @@ async def find_similar_songs(query: str, k: int = 5) -> List[Dict[str, Any]]:
     ]).strip()
     
     
-    embedding_store = EmbeddingStore()
+    embedding_store = MultiEmbeddingStore()
     results = embedding_store.search(search_text, k)
     
     # Log search results

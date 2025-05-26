@@ -5,6 +5,7 @@ import os
 from dotenv import load_dotenv
 import logging
 import time
+import json
 from datetime import datetime
 
 load_dotenv()
@@ -12,7 +13,7 @@ load_dotenv()
 from src.utils.schemas import EnrichedQueryResponse
 from src.utils.logging_config import setup_logger
 
-logger = setup_logger('query_enricher', 'preprocessing.log')
+logger = setup_logger('query_enricher', 'search_results.log')
 
 class QueryEnricher:
     def __init__(self):
@@ -59,9 +60,10 @@ class QueryEnricher:
             response_model=EnrichedQueryResponse
         )
         
-        logger.info({
-            "query_original": query,
-            "resultado_preprocesamiento": response.enriched_text
-        })
+        logger.info(f"""
+                    Query original: {query}
+                    Query enriquecida:
+                    {json.dumps(response.enriched_text, indent=2, ensure_ascii=False)}
+                    """)
         
         return response.enriched_text 

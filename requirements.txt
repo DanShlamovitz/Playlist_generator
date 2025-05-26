@@ -10,4 +10,9 @@ sentence-transformers>=2.2.0
 faiss-cpu>=1.7.0
 pydantic==2.6.3
 python-dotenv>=0.19.0
-spotipy>=2.23.0 
+spotipy>=2.23.0
+requests-html>=0.10.0
+pyppeteer>=1.0.2
+lxml[html_clean]>=4.9.3,<5.0.0
+aiofiles>=23.1.0
+anthropic>=0.8.0 
