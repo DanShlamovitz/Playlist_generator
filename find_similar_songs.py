@@ -15,10 +15,6 @@ from src.config import FAISS_INDEX_PATH
 from src.utils.embedding_store import EmbeddingStore
 from src.utils.multi_embedding_store import MultiEmbeddingStore
 from src.agents.query_analyzer import QueryAnalyzer
-from src.utils.logging_config import setup_logger
-
-# Configure logging
-logger = setup_logger('similar_songs', 'search_results.log')
 
 async def find_similar_songs(query: str, k: int = 5) -> List[Dict[str, Any]]:
     """
@@ -49,22 +45,8 @@ async def find_similar_songs(query: str, k: int = 5) -> List[Dict[str, Any]]:
     ]).strip()
     
     
-    embedding_store = MultiEmbeddingStore()
+    embedding_store = EmbeddingStore()
     results = embedding_store.search(search_text, k)
-    
-    # Log search results
-    logger.info(f"""
-            {'='*80}
-            Timestamp: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
-            Query: {query}
-
-            Query estructurada:
-            {json.dumps(structured_query, indent=2, ensure_ascii=False)}
-
-            Resultados encontrados:
-            {json.dumps(results, indent=2, ensure_ascii=False)}
-            {'='*80}
-            """)
     
     return results
 
@@ -79,7 +61,6 @@ async def main():
     similar_songs = await find_similar_songs(args.query, args.num_results)
 
     
-    # Print results to console
     print("\nCanciones similares encontradas:")
     for i, song in enumerate(similar_songs):
         print(f"""

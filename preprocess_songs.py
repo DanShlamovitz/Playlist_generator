@@ -25,7 +25,7 @@ logger = setup_logger('song_processor', 'preprocessing.log')
 
 async def process_songs(songs_df: pd.DataFrame) -> List[Dict[str, Any]]:
     """
-    Process songs from DataFrame serially and generate structured data.
+    Process songs from DataFrame serially.
     
     Args:
         songs_df (pd.DataFrame): DataFrame containing song information
@@ -34,7 +34,7 @@ async def process_songs(songs_df: pd.DataFrame) -> List[Dict[str, Any]]:
         List[Dict[str, Any]]: List of processed song data
     """
     total_songs = len(songs_df)
-    logger.info(f"Iniciando procesamiento de {total_songs} canciones\n{'='*80}")
+    logger.info(f"Iniciando procesamiento de {total_songs} canciones")
     
     analyzer = SongAnalyzer()
     processed_songs = []
@@ -42,37 +42,23 @@ async def process_songs(songs_df: pd.DataFrame) -> List[Dict[str, Any]]:
     
     for idx, song in songs_df.iterrows():
         song_data = song.to_dict()
-        start_time = time.time()
+        print("Procesando cancion: ", song['cancion'])
         
         try:
-            logger.info(f"Procesando canción {idx + 1}/{total_songs}: {song['cancion']}")
             result = await analyzer.analyze_song(song_data)
             
             if result:
                 processed_songs.append(result)
+                print("Se proceso bien la cancion")
             else:
                 failed_songs.append(song['cancion'])
-                logger.error(f"Error: No se pudo procesar la canción: {song['cancion']}")
+                print("Error procesando la cancion")
+
                 
         except Exception as e:
-            failed_songs.append(song['cancion'])
-            logger.error(f"Error procesando canción {song['cancion']}: {str(e)}")
-            
-        # Add a small delay between songs to avoid rate limiting
-        await asyncio.sleep(1)
-    
-    # Log final summary
-    logger.info(f"""
-{'='*80}
-Resumen del procesamiento
-{'='*80}
-Total de canciones procesadas: {len(processed_songs)}/{total_songs}
-Tiempo total de ejecución: {time.time() - start_time:.2f} segundos
+            failed_songs.append(song['cancion'])            
 
-Canciones fallidas: {len(failed_songs)}
-{chr(10).join(f"• {song}" for song in failed_songs) if failed_songs else "Ninguna"}
-{'='*80}
-""")
+    print("Procesamiento completado")    
     
     return processed_songs
 
@@ -82,17 +68,16 @@ async def main():
     args = parser.parse_args()
     
     songs_df = pd.read_csv(SONGS_CSV_PATH)
-    logger.info(f"Cargadas {len(songs_df)} canciones del CSV")
     
     processed_songs = await process_songs(songs_df)
     
     if processed_songs:
-        embedding_store = MultiEmbeddingStore()
+        embedding_store = EmbeddingStore()
         for song_data in processed_songs:
             embedding_store.insert(song_data)
-        logger.info("Proceso completado: datos almacenados en índice FAISS\n" + "="*80)
+        print("datos almacenados en el embedding store")
     else:
-        logger.error("No se procesó ninguna canción exitosamente")
+        print("No se procesó ninguna canción exitosamente")
 
 if __name__ == "__main__":
     asyncio.run(main()) 
