@@ -11,7 +11,7 @@ async def test_query_enricher():
         "musica triste porfa",
         "canciones energeticas para correr",
         "algo de jazz suave",
-        "musica electronica para bailar",
+        "musica falopa dale para bailar",
         "baladas en español"
     ]
 
