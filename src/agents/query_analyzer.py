@@ -10,7 +10,7 @@ from datetime import datetime
 
 load_dotenv()
 
-from src.utils.schemas import StructureModel
+from src.utils.schemas import QueryStructureModel
 from src.agents.query_enricher import QueryEnricher
 from src.utils.logging_config import setup_logger
 from src.prompts.prompts_query_analizer import ZERO_SHOT_QUERY_PARSER
@@ -55,7 +55,7 @@ class QueryAnalyzer:
             ],
             max_tokens=1000,
             temperature=0.3,
-            response_model=StructureModel,
+            response_model=QueryStructureModel,
         )
         
         response_dict = response.model_dump()

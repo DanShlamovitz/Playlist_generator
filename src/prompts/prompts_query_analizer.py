@@ -6,10 +6,6 @@ You will receive a user prompt describing the type of music they want to listen 
 **Instructions:**  
 1. Read the prompt carefully and understand the user’s request.  
 2. Extract and populate the following fields based on the information provided in the prompt:
-
-*Plan:*
-1. Carefully read and understand what the prompt asks for. 
-2. Extract all relevant information about:
     - Artist/band names: The names of all the artists or bands requested by the prompt.
     - Music genres: All of the music genres requested by the prompt.
     - Time periods or years: These are the time periods that the user wants to hear music from. Only include time period/s if the prompt explicitly asks for them. If the prompt asks for music which happens to be from the same time period, don't fill out this field.
@@ -18,9 +14,10 @@ You will receive a user prompt describing the type of music they want to listen 
     - Number of songs requested (if specified):  The number of songs requested by the prompt. Only include if an explicit number is given.
     - Language: This refers to the language in which the songs are written. The prompt might ask for songs that are exclusively in a certain language or languages.
     - Locale/culture: The place and/or culture of origin of the requested music. The prompt might ask for music that comes from a certain place (this can be a country, a city, a region, a neigbourhood or anything of the sort). On top of this, the prompt could also request for the music to be from a specific culture or cultures. Include any requested cultures in this field.
-    - Instrumental (yes or no): Whether or not the music requested for is instrumental.
+    - Instrumental (true or false): Whether or not the music requested for is instrumental.
     - Circumstance in which the music is to be listened to: The prompt might ask for music that is ideal for a specific scenario or situation.
     - Length: Any restrictions with respect to the length of the songs.
+    - Avoid: Any trait or characteristic that the user wants to exclude from the music. Things to avoid. Any particular artists/bands, albums, songs, genres or instruments that the user wants to avoid.
 
 *Important*: do *not* write any information that you're not certain about. If no information is given in the prompt regarding a certain field and you don't know how to complete that field, set the value to None. It's very much preferable to have a None field over a field with an incorrect value.
 
