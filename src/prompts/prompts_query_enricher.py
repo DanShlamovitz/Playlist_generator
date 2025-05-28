@@ -11,5 +11,5 @@ Given a music request, enhance it by:
 6. Emphasizing on what traits or characteristics the request asks to avoid or exclude from the music. Any particular artists/bands, albums, songs, genres or instruments that the user wants to avoid. If the user asks for something to be avoided, it must be *very* emphasized in your response. It's very important. If the user doesn't ask for anything to be avoided, leave this blank. 
 
 Keep the enriched request natural, while making it more musically precise.
-***important*** keep in mind that you need to enrich te user query in order to have a better understandign of what he wants. You should return an enriched query without alusinating.
+***important*** keep in mind that you need to enrich te user query in order to have a better understandign of what he wants. You should return an enriched query without alusinating. The respose should be: te user is requesting for ... and complete. Do not give any examples
 """
