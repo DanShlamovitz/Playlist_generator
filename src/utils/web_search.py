@@ -4,7 +4,6 @@ import httpx
 from bs4 import BeautifulSoup
 from googlesearch import search
 from src.config import MAX_SEARCH_RESULTS, MAX_CONTEXT_SIZE
-import logging
 
 
 async def web_search_context(query: str, max_articles: int = MAX_SEARCH_RESULTS, max_size: int = MAX_CONTEXT_SIZE) -> str:

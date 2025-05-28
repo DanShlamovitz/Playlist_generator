@@ -3,7 +3,6 @@ import instructor
 from typing import Dict, Any
 import os
 from dotenv import load_dotenv
-import logging
 import time
 import json
 from datetime import datetime
@@ -12,10 +11,7 @@ load_dotenv()
 
 from src.utils.schemas import QueryStructureModel
 from src.agents.query_enricher import QueryEnricher
-from src.utils.logging_config import setup_logger
 from src.prompts.prompts_query_analyzer import ZERO_SHOT_QUERY_PARSER
-
-logger = setup_logger('query_analyzer', 'preprocessing.log')
 
 class QueryAnalyzer:
     def __init__(self):
@@ -40,7 +36,7 @@ class QueryAnalyzer:
             Dict[str, Any]: Structured query matching the song schema
         """
         enriched_query = await self.enricher.enrich_query(query)
-        logger.info(f"Query after enrichment: {enriched_query}")
+        
         response = await self.client.chat.completions.create(
             model=os.getenv('AZURE_DEPLOYMENT'),
             messages=[
@@ -63,11 +59,5 @@ class QueryAnalyzer:
         for key, value in response_dict.items():
             if value is None:
                 response_dict[key] = ""
-        
-        logger.info(f"""
-                    Query original: {query}
-                    Preprocesamiento:
-                    {json.dumps(response_dict, indent=2, ensure_ascii=False)}
-                    """)
                 
         return response_dict 

@@ -8,6 +8,9 @@ from dotenv import load_dotenv
 import json
 from datetime import datetime
 
+# Add parent directory to Python path for imports
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 # Load environment variables
 load_dotenv()
 

@@ -6,10 +6,12 @@ import pandas as pd
 from typing import List, Dict, Any
 import argparse
 from dotenv import load_dotenv
-import logging
 from datetime import datetime
 import json
 import time
+
+# Add parent directory to Python path for imports
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # Load environment variables
 load_dotenv()
@@ -18,7 +20,6 @@ from src.agents.song_analyzer import SongAnalyzer
 from src.utils.embedding_store import EmbeddingStore
 from src.utils.multi_embedding_store import MultiEmbeddingStore
 from src.config import SONGS_CSV_PATH
-from src.utils.logging_config import setup_logger
 
 async def process_songs(songs_df: pd.DataFrame) -> List[Dict[str, Any]]:
     """

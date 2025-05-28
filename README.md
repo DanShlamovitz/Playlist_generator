@@ -23,6 +23,9 @@ A sophisticated playlist generator that uses Azure OpenAI and natural language p
 │   ├── agents/         # Query and song analysis components
 │   ├── models/         # Data models and embedding store
 │   └── utils/          # Helper utilities
+├── scripts/            # Main execution scripts
+│   ├── preprocess_songs.py    # Process and store songs in FAISS
+│   └── find_similar_songs.py  # Find similar songs based on queries
 ├── tests/              # Test files for all components
 │   ├── test_query_enricher.py    # Tests query enrichment
 │   ├── test_query_analyzer.py    # Tests query analysis  
@@ -46,7 +49,7 @@ make terminal
 
 2. Once inside the container, run queries:
 ```bash
-python find_similar_songs.py "happy upbeat songs"
+python scripts/find_similar_songs.py "happy upbeat songs"
 ```
 
 ## Available Make Commands
@@ -89,17 +92,22 @@ For a complete list, see `requirements.txt`.
 
 1. Find happy songs:
 ```bash
-python find_similar_songs.py "happy upbeat songs for a party"
+python scripts/find_similar_songs.py "happy upbeat songs for a party"
 ```
 
 2. Find relaxing music:
 ```bash
-python find_similar_songs.py "calm relaxing songs for meditation"
+python scripts/find_similar_songs.py "calm relaxing songs for meditation"
 ```
 
 3. Find genre-specific music:
 ```bash
-python find_similar_songs.py "classic rock songs from the 70s"
+python scripts/find_similar_songs.py "classic rock songs from the 70s"
+```
+
+4. Preprocess and store songs:
+```bash
+python scripts/preprocess_songs.py
 ```
 
 ## Development
