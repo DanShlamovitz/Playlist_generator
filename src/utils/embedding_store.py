@@ -35,9 +35,10 @@ class EmbeddingStore:
         fields = [
             str(json_data.get("artist_name", "")),
             str(json_data.get("artist_genre", "")),
-            str(json_data.get("year", "")),
+            str(json_data.get("time_period", "")),
             str(json_data.get("mood", "")),
             str(json_data.get("message", "")),
+            
         ]
         text_to_embed = " ".join(fields)
 

@@ -41,8 +41,6 @@ async def process_songs(songs_df: pd.DataFrame) -> List[Dict[str, Any]]:
         print("Procesando cancion: ", song['cancion'])
         result = await analyzer.analyze_song(song_data)
         processed_songs.append(result)
-        print(f"Se proceso la cancion {idx} ")
-        print(f"resultado: \n {result}")
     print("Procesamiento completado")    
     
     return processed_songs

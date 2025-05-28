@@ -14,7 +14,7 @@ from src.agents.query_enricher import QueryEnricher
 from src.prompts.prompts_query_analyzer import ZERO_SHOT_QUERY_PARSER
 
 class QueryAnalyzer:
-    def __init__(self):
+    def __init__(self, prompt = ZERO_SHOT_QUERY_PARSER):
         """Initialize the query analyzer with Azure OpenAI client."""
         self.azure_client = AsyncAzureOpenAI(
             api_key=os.getenv('API_KEY'),
@@ -23,6 +23,7 @@ class QueryAnalyzer:
         )
         self.client = instructor.patch(self.azure_client)
         self.enricher = QueryEnricher()
+        self.prompt = prompt
 
     async def analyze_query(self, query: str) -> Dict[str, Any]:
         """
@@ -42,7 +43,7 @@ class QueryAnalyzer:
             messages=[
                 {
                     "role": "system",
-                    "content": f"{ZERO_SHOT_QUERY_PARSER}",
+                    "content": f"{self.prompt}",
                 },
                 {
                     "role": "user",

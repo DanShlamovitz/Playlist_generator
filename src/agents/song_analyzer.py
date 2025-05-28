@@ -14,7 +14,7 @@ from src.prompts.prompts_song_analyzer import SONG_ANALYZER_PROMPT_BEFORE_THINKI
 
 
 class SongAnalyzer:
-    def __init__(self):
+    def __init__(self, needs_info_prompt=SONG_ANALYZER_PROMPT_NEEDS_MORE_INFO, before_thinking_prompt=SONG_ANALYZER_PROMPT_BEFORE_THINKING ):
         """Initialize the song analyzer with Azure OpenAI client."""
         self.azure_client = AsyncAzureOpenAI(
             api_key=os.getenv('API_KEY'),
@@ -22,6 +22,8 @@ class SongAnalyzer:
             azure_endpoint=os.getenv('ENDPOINT'),
         )
         self.client = instructor.patch(self.azure_client)
+        self.needs_info_prompt = needs_info_prompt
+        self.before_thinking_prompt = before_thinking_prompt
 
     async def analyze_song(self, song_data: Dict[str, Any]) -> Dict[str, Any]:
         """
@@ -41,7 +43,7 @@ class SongAnalyzer:
             messages=[
                 {
                     "role": "system",
-                    "content": SONG_ANALYZER_PROMPT_BEFORE_THINKING
+                    "content": self.before_thinking_prompt
                 },
                 {
                     "role": "user",
@@ -55,15 +57,15 @@ class SongAnalyzer:
         
         if initial_response.needs_more_info == True:
             query = get_song_query(song_data)
+            print("Song analyzer needed more info, searching the web")
             context = await web_search_context(query)
-            print("Song analyzer needed more info")
             # Generate structured response using AI with web context
             response = await self.client.chat.completions.create(
                 model=os.getenv('AZURE_DEPLOYMENT'),
                 messages=[
                     {
                         "role": "system",
-                        "content": SONG_ANALYZER_PROMPT_NEEDS_MORE_INFO,
+                        "content": self.needs_info_prompt,
                     },
                     {
                         "role": "system",
@@ -82,6 +84,7 @@ class SongAnalyzer:
         else:
             response_dict = initial_response.model_dump()
         
+        #esto debería ser inecesario
         for key, value in response_dict.items():
             if value is None:
                 response_dict[key] = ""

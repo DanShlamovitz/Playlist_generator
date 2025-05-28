@@ -20,10 +20,10 @@ async def test_song_analyzer():
             "album": "When We All Fall Asleep, Where Do We Go?"
         },
         {
-            "cancion": "Bohemian Rhapsody",
-            "artista": "Queen",
-            "año": "1975",
-            "album": "A Night at the Opera"
+            "cancion": "La reina cayo",
+            "artista": "Codificados",
+            "año": "2023",
+            "album": "Canciones de Hamburgo"
         },
         {
             "cancion": "Tití Me Preguntó",

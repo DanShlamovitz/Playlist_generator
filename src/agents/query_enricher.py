@@ -13,7 +13,7 @@ from src.utils.schemas import EnrichedQueryResponse
 from src.prompts.prompts_query_enricher import QUERY_ENRICHER_PROMPT
 
 class QueryEnricher:
-    def __init__(self):
+    def __init__(self, prompt = QUERY_ENRICHER_PROMPT):
         """Initialize the query enricher with Azure OpenAI client."""
         self.azure_client = AsyncAzureOpenAI(
             api_key=os.getenv('API_KEY'),
@@ -21,6 +21,7 @@ class QueryEnricher:
             azure_endpoint=os.getenv('ENDPOINT'),
         )
         self.client = instructor.patch(self.azure_client)
+        self.prompt = prompt
 
     async def enrich_query(self, query: str) -> str:
         """
@@ -37,7 +38,7 @@ class QueryEnricher:
             messages=[
                 {
                     "role": "system",
-                    "content": QUERY_ENRICHER_PROMPT
+                    "content": self.prompt
                 },
                 {
                     "role": "user",
