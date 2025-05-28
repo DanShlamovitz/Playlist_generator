@@ -10,9 +10,10 @@ from datetime import datetime
 
 load_dotenv()
 
-from src.utils.schemas import StructureModel
+from src.utils.schemas import QueryStructureModel
 from src.agents.query_enricher import QueryEnricher
 from src.utils.logging_config import setup_logger
+from src.prompts.prompts_query_analizer import ZERO_SHOT_QUERY_PARSER
 
 logger = setup_logger('query_analyzer', 'preprocessing.log')
 
@@ -45,16 +46,7 @@ class QueryAnalyzer:
             messages=[
                 {
                     "role": "system",
-                    "content": """You are a music query analyzer that converts natural language queries into structured data.
-                    Given a query about music preferences, extract relevant information about:
-                    - Artist names or types
-                    - Music genres
-                    - Time periods or years
-                    - Mood or emotional content
-                    - Thematic messages or meanings
-                    - Number of songs requested (if specified)
-                    
-                    Structure this information to match our standard song metadata format."""
+                    "content": f"{ZERO_SHOT_QUERY_PARSER}",
                 },
                 {
                     "role": "user",
@@ -63,7 +55,7 @@ class QueryAnalyzer:
             ],
             max_tokens=1000,
             temperature=0.3,
-            response_model=StructureModel,
+            response_model=QueryStructureModel,
         )
         
         response_dict = response.model_dump()

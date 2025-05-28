@@ -8,13 +8,34 @@ class EnrichedQueryResponse(BaseModel):
     """Model for the enriched query response."""
     enriched_text: str = Field(default="", description="The enriched query text with additional musical context")
 
-class StructureModel(BaseModel):
+class QueryStructureModel(BaseModel):
     thinking: Literal["complete", "needs_more_info"] = Field(
         description="Indicates if the analysis is complete or needs more information from web search"
     )
-    artist_name: Optional[str] = Field(description="Nombre de el/los artista")
-    artist_genre: Optional[str] = Field(description="Genero que suele tocar ese artista")
-    year: Optional[str] = None
-    mood: Optional[str] = Field(description="Estado de animo o sentimiento que transmite la cancion")
-    message: Optional[str] = Field(description="Mensaje que transmiten las canciones a partir de la lestra y la historia de la banda")
-    ammount_of_songs: Optional[int] = Field(description="Cantidad de canciones de la playlist, si no especifica no poner nada") 
+    artist_name: Optional[str] = Field(description="The names of all the artists or bands requested by the prompt")
+    artist_genre: Optional[str] = Field(description="All of the music genres requested by the prompt")
+    time_period: Optional[str] = Field(description="These are the time periods that the user wants to hear music from.")
+    mood: Optional[str] = Field(description="The atmosphere/mood that the prompt is requesting. Look for any subjective words that point towards a certain vibe, feeling, atmosphere or mood.")
+    message: Optional[str] = Field(description="The theme, message or meaning that the music transmits.")
+    number_of_songs: Optional[int] = Field(description="The number of songs requested by the prompt.")
+    language: Optional[str] = Field(description="This refers to the language in which the songs are written.")
+    locale_or_culture: Optional[str] = Field(description="The place and/or culture of origin of the requested music.")
+    instrumental: Optional[bool] = Field(description="Whether or not the music is instrumental.")
+    circumstance: Optional[str] = Field(description="Circumstance or scenario in which the music is to be listened to.")
+    length: Optional[str] = Field(description="Any restrictions with respect to the length of the songs.")
+    avoid: Optional[str] = Field(description="Any trait or characteristic that the user wants to exclude from the music. Things to avoid. Any particular artists, albums, songs, genres or instruments that the user wants to avoid.")
+
+class SongStructureModel(BaseModel):
+    artist_name: Optional[str] = Field(description="The names of all the artists or bands officially credited with publishing the song.")
+    artist_genre: Optional[str] = Field(description="All of the music genres to which the song belongs.")
+    time_period: Optional[str] = Field(description="The exact year in which the song was published")
+    mood: Optional[str] = Field(description="The atmosphere/mood of the song. What vibe, feeling, atmosphere or mood the song generates.")
+    message: Optional[str] = Field(description="The theme, message or meaning that the song transmits.")
+    number_of_songs: int = 1
+    language: Optional[str] = Field(description="This refers to the language in which the song is written.")
+    locale_or_culture: Optional[str] = Field(description="The place and/or culture of origin of the song.")
+    instrumental: Optional[bool] = Field(description="Whether or not the song is instrumental.")
+    circumstance: Optional[str] = Field(description="Circumstances or scenarios in which the song would most likely be listened to.")
+    length: Optional[str] = Field(description="The length of the song, expressed as <minutes>:<seconds>.")
+    avoid: str = ""
+

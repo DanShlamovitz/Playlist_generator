@@ -20,9 +20,6 @@ from src.utils.multi_embedding_store import MultiEmbeddingStore
 from src.config import SONGS_CSV_PATH
 from src.utils.logging_config import setup_logger
 
-# Configure logging
-logger = setup_logger('song_processor', 'preprocessing.log')
-
 async def process_songs(songs_df: pd.DataFrame) -> List[Dict[str, Any]]:
     """
     Process songs from DataFrame serially.
@@ -33,8 +30,6 @@ async def process_songs(songs_df: pd.DataFrame) -> List[Dict[str, Any]]:
     Returns:
         List[Dict[str, Any]]: List of processed song data
     """
-    total_songs = len(songs_df)
-    logger.info(f"Iniciando procesamiento de {total_songs} canciones")
     
     analyzer = SongAnalyzer()
     processed_songs = []

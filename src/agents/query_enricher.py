@@ -12,6 +12,7 @@ load_dotenv()
 
 from src.utils.schemas import EnrichedQueryResponse
 from src.utils.logging_config import setup_logger
+from src.prompts.prompts_query_enricher import QUERY_ENRICHER_PROMPT
 
 logger = setup_logger('query_enricher', 'search_results.log')
 
@@ -40,15 +41,7 @@ class QueryEnricher:
             messages=[
                 {
                     "role": "system",
-                    "content": """You are a music expert that enriches user queries with additional musical context.
-                    Given a basic music query, enhance it by:
-                    1. Identifying implied musical elements not explicitly stated
-                    2. Adding relevant musical terminology and concepts
-                    3. Expanding abbreviated or colloquial terms
-                    4. Including related genres, sub-genres, or musical movements
-                    5. Adding temporal or cultural context when relevant
-                    
-                    Keep the enriched query natural and conversational, while making it more musically precise."""
+                    "content": QUERY_ENRICHER_PROMPT
                 },
                 {
                     "role": "user",

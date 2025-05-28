@@ -10,9 +10,10 @@ from datetime import datetime
 
 load_dotenv()
 
-from src.utils.schemas import StructureModel
+from src.utils.schemas import SongStructureModel
 from src.utils.web_search import web_search_context, get_song_query
 from src.utils.logging_config import setup_logger, log_preprocessing
+from src.prompts.prompts_song_analyzer import SONG_ANALYZER_PROMPT_BEFORE_THINKING, SONG_ANALYZER_PROMPT_NEEDS_MORE_INFO
 
 logger = setup_logger('song_analyzer', 'preprocessing.log')
 
@@ -44,18 +45,16 @@ class SongAnalyzer:
             messages=[
                 {
                     "role": "system",
-                    "content": """Sos un experto musical que analiza canciones y extrae información estructurada.
-                    Si la información proporcionada es suficiente, completa los campos requeridos y usa thinking='complete'.
-                    Si hay campos importantes que no puedes completar con confianza, usa thinking='needs_more_info'."""
+                    "content": SONG_ANALYZER_PROMPT_BEFORE_THINKING
                 },
                 {
                     "role": "user",
-                    "content": f"Analiza esta canción y extrae la información estructurada: {json.dumps(song_data, ensure_ascii=False)}"
+                    "content": f"Analize the following song and extract all relevant information in a structured format:\n\n {json.dumps(song_data, ensure_ascii=False)}"
                 }
             ],
             max_tokens=1000,
             temperature=0.6,
-            response_model=StructureModel,
+            response_model=SongStructureModel,
         )
         
         needs_web_search = initial_response.thinking == "needs_more_info"
@@ -72,20 +71,20 @@ class SongAnalyzer:
                 messages=[
                     {
                         "role": "system",
-                        "content": "Sos un experto musical que analiza canciones y extrae información estructurada usando el contexto proporcionado. Asegúrate de usar thinking='complete' ya que tienes toda la información necesaria.",
+                        "content": SONG_ANALYZER_PROMPT_NEEDS_MORE_INFO,
                     },
                     {
                         "role": "system",
-                        "content": f"Contexto adicional sobre la canción: {context}",
+                        "content": f"Additional information and context about the song:\n\n {context}",
                     },
                     {
                         "role": "user",
-                        "content": f"Analiza esta canción con el contexto adicional y extrae la información estructurada: {json.dumps(song_data, ensure_ascii=False)}"
+                        "content": f"Analize the following song using the additional context provided. Extract all relevant information in a structured format: {json.dumps(song_data, ensure_ascii=False)}"
                     }
                 ],
                 max_tokens=1000,
                 temperature=0.6,
-                response_model=StructureModel,
+                response_model=SongStructureModel,
             )
             response_dict = response.model_dump()
         else:
