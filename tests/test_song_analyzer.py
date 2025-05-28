@@ -10,27 +10,32 @@ async def test_song_analyzer():
         {
             "cancion": "Hey Jude",
             "artista": "The Beatles",
-            "año": "1968"
+            "año": "1968",
+            "album": "Hey Jude"
         },
         {
             "cancion": "Bad Guy",
             "artista": "Billie Eilish", 
-            "año": "2019"
+            "año": "2019",
+            "album": "When We All Fall Asleep, Where Do We Go?"
         },
         {
             "cancion": "Bohemian Rhapsody",
             "artista": "Queen",
-            "año": "1975"
+            "año": "1975",
+            "album": "A Night at the Opera"
         },
         {
             "cancion": "Tití Me Preguntó",
             "artista": "Bad Bunny",
-            "año": "2022"
+            "año": "2022",
+            "album": "Un Verano Sin Ti"
         },
         {
             "cancion": "Unknown Song",
             "artista": "Unknown Artist",
-            "año": "2023"
+            "año": "2023",
+            "album": "Unknown Album"
         }
     ]
 
@@ -39,7 +44,7 @@ async def test_song_analyzer():
     print("=== TESTING SONG ANALYZER ===\n")
     
     for song_data in test_songs:
-        print(f"Song: {song_data['artista']} - {song_data['cancion']} ({song_data['año']})")
+        print(f"Song: {song_data['artista']} - {song_data['cancion']} ({song_data['año']}) - Album: {song_data['album']}")
         try:
             result = await analyzer.analyze_song(song_data)
             print("Analysis Result:")
