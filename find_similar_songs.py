@@ -39,10 +39,13 @@ async def find_similar_songs(query: str, k: int = 5) -> List[Dict[str, Any]]:
     search_text = " ".join([
         str(structured_query.get('artist_name', '')),
         str(structured_query.get('artist_genre', '')),
-        str(structured_query.get('year', '')),
+        str(structured_query.get('time_period', '')),
         str(structured_query.get('mood', '')),
         str(structured_query.get('message', '')),
+        str(structured_query.get('circumstance', ''))
     ]).strip()
+
+    print(search_text)
     
     
     embedding_store = EmbeddingStore()
@@ -60,16 +63,17 @@ async def main():
     
     similar_songs = await find_similar_songs(args.query, args.num_results)
 
-    
+
     print("\nCanciones similares encontradas:")
     for i, song in enumerate(similar_songs):
         print(f"""
                 Resultado {i + 1}:
-                Artista: {song.get('artist_name', 'Desconocido')}
-                Género: {song.get('artist_genre', 'Desconocido')}
-                Año: {song.get('year', 'Desconocido')}
+                Artist_name: {song.get('artist_name', 'Desconocido')}
+                Artis_genre: {song.get('artist_genre', 'Desconocido')}
+                Time_period: {song.get('time_period', 'Desconocido')}
                 Mood: {song.get('mood', 'Desconocido')}
                 Mensaje: {song.get('message', 'Desconocido')}
+                Circunstace: {song.get('circumstance', 'error')}
                 """)
 
 if __name__ == "__main__":

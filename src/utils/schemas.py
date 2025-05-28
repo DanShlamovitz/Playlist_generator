@@ -9,9 +9,6 @@ class EnrichedQueryResponse(BaseModel):
     enriched_text: str = Field(default="", description="The enriched query text with additional musical context")
 
 class QueryStructureModel(BaseModel):
-    thinking: Literal["complete", "needs_more_info"] = Field(
-        description="Indicates if the analysis is complete or needs more information from web search"
-    )
     artist_name: Optional[str] = Field(description="The names of all the artists or bands requested by the prompt")
     artist_genre: Optional[str] = Field(description="All of the music genres requested by the prompt")
     time_period: Optional[str] = Field(description="These are the time periods that the user wants to hear music from.")
@@ -26,6 +23,7 @@ class QueryStructureModel(BaseModel):
     avoid: Optional[str] = Field(description="Any trait or characteristic that the user wants to exclude from the music. Things to avoid. Any particular artists, albums, songs, genres or instruments that the user wants to avoid.")
 
 class SongStructureModel(BaseModel):
+    thinking: str = Field(description="Think cearfully about the meaning of each field to complete and complete each one accordingly, if you do not trust you kwnoledge complete te needs_more_info field and more info will be provided.")
     artist_name: Optional[str] = Field(description="The names of all the artists or bands officially credited with publishing the song.")
     artist_genre: Optional[str] = Field(description="All of the music genres to which the song belongs.")
     time_period: Optional[str] = Field(description="The exact year in which the song was published")
@@ -38,4 +36,5 @@ class SongStructureModel(BaseModel):
     circumstance: Optional[str] = Field(description="Circumstances or scenarios in which the song would most likely be listened to.")
     length: Optional[str] = Field(description="The length of the song, expressed as <minutes>:<seconds>.")
     avoid: str = ""
+    needs_more_info: bool = Field(description="If you do not trust your knowledge it is very important to set this value as True else set it as False")
 

@@ -20,6 +20,16 @@ class EmbeddingModel:
         
         self.model = SentenceTransformer(model_name)
     
+    @property
+    def embedding_dimension(self) -> int:
+        """
+        Get the dimension of the embeddings produced by this model.
+        
+        Returns:
+            int: The embedding dimension
+        """
+        return self.model.get_sentence_embedding_dimension()
+    
     def get_embedding(self, text: Union[str, List[str]], normalize: bool = True) -> np.ndarray:
         """
         Get embeddings for a text or list of texts.

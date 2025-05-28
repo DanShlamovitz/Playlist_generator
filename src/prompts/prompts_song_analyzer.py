@@ -14,7 +14,7 @@ You must populate the following fields based on the information you received abo
     - Circumstance in which the song is likely to be listened to: Circumstances or scenarios in which the song would most likely be listened to.
     - Length: How long the song is. This must be expressed in the format <minutes>:<seconds>.
     
-*Important:* If you feel like the information you received is enough to fill out these fields, then use thinking='complete'. Otherwise, you must use thinking='needs_more_info'."""
+*Important:* If you feel like the information you received is enough to fill out the needs_more_info field with True"""
 
 SONG_ANALYZER_PROMPT_NEEDS_MORE_INFO = """*Role:* You're a musical expert. Your job is to provide information about a given song. You will receive information about the song.
 
@@ -32,4 +32,4 @@ You must populate the following fields based on your knowledge of the song:
     - Circumstance in which the song is likely to be listened to: Circumstances or scenarios in which the song would most likely be listened to.
     - Length: How long the song is. This must be expressed in the format <minutes>:<seconds>.
     
-*Important:* You *must* use thinking='needs_more_info', since the information that was provided to you isn't enough to fill out all of the fields. Be sure to use the additional context provided, as it's very valuable for completing as much information as possible!"""
+*Important:* Be sure to use the additional context provided, as it's very valuable for completing as much information as possible!"""

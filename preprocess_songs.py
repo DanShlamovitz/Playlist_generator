@@ -38,21 +38,10 @@ async def process_songs(songs_df: pd.DataFrame) -> List[Dict[str, Any]]:
     for idx, song in songs_df.iterrows():
         song_data = song.to_dict()
         print("Procesando cancion: ", song['cancion'])
-        
-        try:
-            result = await analyzer.analyze_song(song_data)
-            
-            if result:
-                processed_songs.append(result)
-                print("Se proceso bien la cancion")
-            else:
-                failed_songs.append(song['cancion'])
-                print("Error procesando la cancion")
-
-                
-        except Exception as e:
-            failed_songs.append(song['cancion'])            
-
+        result = await analyzer.analyze_song(song_data)
+        processed_songs.append(result)
+        print(f"Se proceso la cancion {idx} ")
+        print(f"resultado: \n {result}")
     print("Procesamiento completado")    
     
     return processed_songs
