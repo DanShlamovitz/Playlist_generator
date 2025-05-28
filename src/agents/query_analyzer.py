@@ -13,7 +13,7 @@ load_dotenv()
 from src.utils.schemas import QueryStructureModel
 from src.agents.query_enricher import QueryEnricher
 from src.utils.logging_config import setup_logger
-from src.prompts.prompts_query_analizer import ZERO_SHOT_QUERY_PARSER
+from src.prompts.prompts_query_analyzer import ZERO_SHOT_QUERY_PARSER
 
 logger = setup_logger('query_analyzer', 'preprocessing.log')
 
