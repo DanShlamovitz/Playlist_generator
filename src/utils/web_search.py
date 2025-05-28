@@ -61,4 +61,4 @@ def get_song_query(song_data: dict) -> str:
     Returns:
         str: Formatted search query
     """
-    return f"Informacion de {song_data['cancion']} de {song_data['artista']} del album {song_data['album']} {song_data['año']}"
+    return f"Informacion de {song_data['cancion']} de {song_data['artista']} del album {song_data['album']} del año {song_data['año']}"
