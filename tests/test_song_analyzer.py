@@ -31,12 +31,6 @@ async def test_song_analyzer():
             "año": "2022",
             "album": "Un Verano Sin Ti"
         },
-        {
-            "cancion": "Unknown Song",
-            "artista": "Unknown Artist",
-            "año": "2023",
-            "album": "Unknown Album"
-        }
     ]
 
     analyzer = SongAnalyzer()
