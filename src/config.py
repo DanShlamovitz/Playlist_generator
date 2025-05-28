@@ -10,6 +10,7 @@ os.makedirs(DATA_DIR, exist_ok=True)
 FAISS_INDEX_PATH = os.path.join(DATA_DIR, 'faiss_index.index')
 METADATA_PATH = os.path.join(DATA_DIR, 'faiss_metadata.pkl')
 SONGS_CSV_PATH = os.path.join(DATA_DIR, 'songs.csv')
+FAISS_MULTI_VECTOR_PATH = os.path.join(DATA_DIR, "vector_stores")
 
 EMBEDDING_MODEL_NAME = "all-MiniLM-L6-v2"
 MAX_SEARCH_RESULTS =10
