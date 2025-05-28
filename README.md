@@ -23,6 +23,11 @@ A sophisticated playlist generator that uses Azure OpenAI and natural language p
 │   ├── agents/         # Query and song analysis components
 │   ├── models/         # Data models and embedding store
 │   └── utils/          # Helper utilities
+├── tests/              # Test files for all components
+│   ├── test_query_enricher.py    # Tests query enrichment
+│   ├── test_query_analyzer.py    # Tests query analysis  
+│   ├── test_song_analyzer.py     # Tests song analysis
+│   └── README.md               # Test documentation
 ├── data/
 │   ├── processed/      # Processed song data
 │   └── raw/           # Raw song data
@@ -105,6 +110,64 @@ The project uses several key components:
 - **SongAnalyzer**: Analyzes songs using Azure OpenAI
 - **EmbeddingStore**: Manages FAISS index operations
 - **QueryEnricher**: Enhances queries with musical context
+
+## Testing
+
+The project includes comprehensive test files for all components located in the `tests/` directory.
+
+### Available Test Files
+
+1. **`test_query_enricher.py`** - Tests the QueryEnricher agent
+   - Tests query enrichment with various music requests in Spanish
+   - Shows how natural language queries get enhanced with musical context
+   - Includes diverse test cases: party music, sad music, energetic songs, jazz, etc.
+
+2. **`test_query_analyzer.py`** - Tests the QueryAnalyzer agent  
+   - Tests conversion of natural language to structured query format
+   - Shows the complete pipeline from enriched query to structured data
+   - Tests various music styles and contexts
+
+3. **`test_song_analyzer.py`** - Tests the SongAnalyzer agent
+   - Tests song analysis with well-known songs (Beatles, Queen, Bad Bunny, etc.)
+   - Tests with complete song data including album information
+   - Shows when web search is triggered for unknown songs
+   - Demonstrates structured output with mood, genre, and message analysis
+
+### Running Tests
+
+#### Individual Tests
+```bash
+cd tests
+
+# Test query enrichment
+python test_query_enricher.py
+
+# Test query analysis 
+python test_query_analyzer.py
+
+# Test song analysis
+python test_song_analyzer.py
+```
+
+#### Inside Docker Container
+```bash
+make terminal
+cd tests
+python test_query_enricher.py
+```
+
+### Test Output
+
+All tests output pretty-printed JSON for easy reading:
+- **Query Enricher**: Shows original vs enriched queries
+- **Query Analyzer**: Shows structured query format with all fields
+- **Song Analyzer**: Shows complete song analysis including genre, mood, and metadata
+
+The tests help verify that:
+- Natural language processing works correctly
+- Song analysis produces structured, useful data
+- Error handling works for edge cases
+- The AI agents respond appropriately to different inputs
 
 ## Error Handling
 
