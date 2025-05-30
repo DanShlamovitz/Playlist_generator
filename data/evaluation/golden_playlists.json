@@ -1,0 +1,16 @@
+[
+    {
+      "query": "Dame una playlist de canciones de charly garcia del album promesas sobre el videt",
+      "ground_truth_songs": ["Promesas Sobre el bidet", "Demoliendo Hoteles", "Raros Peinados Nuevos", "Piano Bar", "No te Animas A despegar", "No se va a llamar mi amor", "Tuve tu amor", "Rap del Exilio", "Cerca de la revolucion", "Total interfencia"]
+    },
+
+    {
+      "query": "Quiero una playlist de canciones de rock de los 90's de la banda nirvana",
+      "ground_truth_songs": ["Smell like teen spirit", "In bloom", "Come as you are", "Heart shaped box", "Lithium", "Polly", "Territorial pissings", "Drain you", "Lounge act", "Stay away", "Something in the way", "Serve the servants", "Heart-Shaped Box", "frances farmer will have her revenge on seattle", "very ape", "scentless apprentice", "Rape me", "Dumb","Milk it", "Pennyroyal tea", "Tourette's", "All apologies"] 
+    },
+
+    {
+        "query": "Quiero una playlist para salir de joda en argentina con canciones de emila, tini, tiago pzk, duki, mora y feid. ME VOY A JET LOCO",
+        "ground_truth_songs": ["Olvidarte", "Como si no importar", "Blackout",  "Alegria", "Bunda", "Nueva era", "Rockstar", "Goteo", "La original", "La triple T", "Mienteme", "Hello Coto", "Piel", "Los del espacio", "Fue culpa tuya", "Luna", "Se me olvida", "Normal", "CLASSY 101", "La inocente", "Bandida", "Una vez", "Tus lagrimas", "Memorias", "Antes de perderte", "Givenci", "All apologies", "YaMeFui", "Olvidarte"]
+    }
+  ]
