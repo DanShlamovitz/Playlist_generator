@@ -26,6 +26,7 @@ class MultiEmbeddingStore:
         ]
         self.indices = {}
         self.metadata = {}
+        self.embeddings = []
         
         # Create the multi-vector directory if it doesn't exist
         os.makedirs(FAISS_MULTI_VECTOR_PATH, exist_ok=True)
@@ -36,11 +37,12 @@ class MultiEmbeddingStore:
         Call this once before preprocessing data.
         """
         print("Creating all vector stores...")
-        
+
+        self.metadata["song_name"] = []
         for key in self.keys: 
             print(f"Creating vector store for field: {key}")
             
-            index = faiss.IndexFlatL2(self.embedding_model.embedding_dimension)
+            index = faiss.IndexFlatIP(self.embedding_model.embedding_dimension)
             metadata = []
             
             self.indices[key] = index
@@ -78,13 +80,75 @@ class MultiEmbeddingStore:
             "length": str(json_data.get("length", "null")),
             "avoid": str(json_data.get("avoid", "null")),
         }
-
         # Insert each field into its corresponding index
         for key, field_value in fields.items():
             embedding = self.embedding_model.get_embedding(field_value)
-            self.indices[key].add(embedding)
-            self.metadata[key].append(json_data)
+            embedding = embedding / np.linalg.norm(embedding)
+            embedding_reshaped = embedding.reshape(1, -1)
+            self.indices[key].add(embedding_reshaped)
+            self.metadata[key].append(json_data.get(key))
+            self.metadata["song_name"].append(json_data.get("song_name"))
+            self.embeddings.append(embedding)
+    
+    def k_nearest_songs(self, vector, field, k):
+        vector = (vector / np.linalg.norm(vector)).reshape(1, -1).astype('float32')
+        cos_similarities, indexes = self.indices[field].search(vector, k)
+        print(f"indexes: \n\n{indexes}\n\n")
+        songs =  [self.embeddings[i] for i in indexes[0] if i != -1]
+        song_names = [self.metadata["song_name"][i] for i in indexes[0] if i != -1]
+        cos_similarities = [sim for i, sim in zip(indexes[0], cos_similarities[0]) if i != -1]
 
+        while len(songs) < k:
+            songs.append(np.zeros_like(self.embeddings[0]))
+            song_names.append("Not a song")
+            cos_similarities.append(0.0)
 
+        return songs, song_names
+    
+    def assign_scores(self, songs, query, weight, cos_similarities=None):
+        scores = []
+        if cos_similarities != None:
+            for x in cos_similarities:
+                scores.append(x * weight)
+            return scores
+
+        query = query / np.linalg.norm(query)
+        for song in songs:
+            cos_similarity = np.dot(song.flatten(), query.flatten())
+            score = cos_similarity * weight
+            scores.append(score)
+        return np.array(scores)
+    
+    def get_field_ranks(self, full_query):
+        importances = []
+        fields = []
+        for field in self.keys:
+            field_importance = f"{field}_importance"
+            importance = full_query[field_importance]
+            fields.append(field)
+            importances.append(importance)
         
+        fields_by_importance = [field for _, field in sorted(zip(importances, fields), reverse=True)]
+        return fields_by_importance
 
+    #despues hacer lo de la recursividad
+    def get_k_best_songs(self, full_query, k):
+        total_scores = np.zeros(k)
+        best_field = self.get_field_ranks(full_query)[0]
+        best_field_query = full_query[best_field]
+        print(f"Best Field Query: {best_field_query}")
+        best_field_query = self.embedding_model.get_embedding(best_field_query)
+        songs, song_names = self.k_nearest_songs(best_field_query, best_field, k)
+        for field in self.keys:
+            field_query = full_query[field]
+            field_query = self.embedding_model.get_embedding(field_query)
+            total_scores += self.assign_scores(songs, field_query, full_query[f"{field}_importance"])
+
+        total_scores = list(total_scores)
+        sorted_pairs = sorted(zip(total_scores, songs), key=lambda x: x[0], reverse=True)
+        sorted_songs = [song for _, song in sorted_pairs]
+
+        sorted_pairs = sorted(zip(total_scores, song_names), key=lambda x: x[0], reverse=True)
+        sorted_song_names = [song for _, song in sorted_pairs]
+
+        return sorted_songs, sorted_song_names

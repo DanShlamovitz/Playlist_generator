@@ -2,6 +2,7 @@ import sys
 import asyncio
 import json
 import os
+from src.agents.query_enricher import QueryEnricher
 sys.path.insert(0, '..')
 
 from src.agents.query_analyzer import QueryAnalyzer
@@ -75,5 +76,20 @@ async def test_multi_embedding_functionality():
     print(f"\n✅ Test completed! All {len(test_queries)} queries processed.")
      
     print(f"\n4. checking pkls content")
+
+    # ------------------------------------ TEST DEL ALGORITMO DE BUSQUEDA ----------------------------------------------
+
+    query_enricher = QueryEnricher()
+    query = "I'd love to hear some eighties pop!"
+    enriched_query = await query_enricher.enrich_query(query)
+    structured_output = await analyzer.analyze_query(enriched_query)
+    # print("\n\n\n\n")
+    # print(type(structured_output))
+    # print(structured_output)
+
+    best_songs = multi_store.get_k_best_songs(structured_output, 5)
+    print(f"Best songs: \n\n{best_songs}")
+
+
 if __name__ == "__main__":
     asyncio.run(test_multi_embedding_functionality())

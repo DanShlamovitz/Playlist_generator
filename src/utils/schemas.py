@@ -47,6 +47,7 @@ class QueryStructureModel(BaseModel):
 
 class SongStructureModel(BaseModel):
     thinking: str = Field(description="Think cearfully about the meaning of each field to complete and complete each one accordingly, if you do not trust you kwnoledge complete te needs_more_info field and more info will be provided.")
+    song_name: str = Field(description="The name of the song")
     artist_name: Optional[str] = Field(description="The names of all the artists or bands officially credited with publishing the song.")
     artist_genre: Optional[str] = Field(description="All of the music genres to which the song belongs.")
     time_period: Optional[str] = Field(description="The exact year in which the song was published")
