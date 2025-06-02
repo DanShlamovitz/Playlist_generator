@@ -28,7 +28,7 @@ For each field that you complete with content (i.e., not null/empty), you MUST p
 
 **Rules for Importance Scores:**
 - If a field is filled with content, its corresponding importance score is MANDATORY
-- If a field is null/empty, leave the importance score empty (null)
+- If a field is empty, then you MUST set its importance score to 0.
 - Base the importance on how central that aspect is to the user's request
 - Consider emphasis, repetition, and context when assigning scores
 - These scores will be used for weighted vector search to find the most relevant songs
