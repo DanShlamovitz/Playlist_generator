@@ -6,12 +6,12 @@ import faiss
 import numpy as np
 from typing import List, Dict, Any, Optional
 import pickle
-from src.models.embedding_model import EmbeddingModel
+from src.models.embedding_model import LocalEmbeddingModel
 from src.config import EMBEDDING_MODEL_NAME, FAISS_MULTI_VECTOR_PATH
 
 class MultiEmbeddingStore:
     def __init__(self):
-        self.embedding_model = EmbeddingModel(EMBEDDING_MODEL_NAME)
+        self.embedding_model = LocalEmbeddingModel(EMBEDDING_MODEL_NAME)
         self.keys = [
             "artist_name",
             "artist_genre",

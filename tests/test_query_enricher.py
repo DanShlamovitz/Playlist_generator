@@ -7,18 +7,19 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.agents.query_enricher import QueryEnricher
+from src.prompts.prompts_query_enricher import QUERY_ENRICHER_PROMPT_2
 
 async def test_query_enricher():
     test_queries = [
         "dame una cancion para salir de fiesta",
-        "musica triste porfa",
-        "canciones energeticas para correr",
-        "algo de jazz suave",
+        "musica triste porfa, del flaco si se puede",
+        "canciones que sean de artistas tipo fito paez",
+        "una playlsit para ir al gymnasio pesada",
         "musica falopa dale para bailar",
         "baladas en español"
     ]
 
-    enricher = QueryEnricher()
+    enricher = QueryEnricher(QUERY_ENRICHER_PROMPT_2)
     
     print("=== TESTING QUERY ENRICHER ===\n")
     
