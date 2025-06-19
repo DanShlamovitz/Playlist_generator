@@ -17,7 +17,7 @@ You will receive a user prompt describing the type of music they want to listen 
     - Instrumental (true or false): Whether or not the music requested for is instrumental.
     - Circumstance in which the music is to be listened to: The prompt might ask for music that is ideal for a specific scenario or situation.
     - Length: Any restrictions with respect to the length of the songs.
-    - Avoid: Any trait or characteristic that the user wants to exclude from the music. Things to avoid. Any particular artists/bands, albums, songs, genres or instruments that the user wants to avoid.
+    - Avoid: Any trait or characteristic that the user wants to exclude from the music. Things to avoid. Any particular artists/bands, albums, songs, genres or instruments that the user wants to avoid. *IMPORTANT:* In this field, you must not include the fact that the user wants to avoid this. Simply WHAT they want to avoid. For example: "The user doesn't want music from the pop or rock genres" would be wrong! Instead, just say "music from the pop or rock genres".
 
 **IMPORTANCE SCORES (MANDATORY):**
 For each field that you complete with content (i.e., not null/empty), you MUST provide a corresponding importance score from 1 to 10:
