@@ -9,7 +9,7 @@ from src.models.embedding_model import EmbeddingModel
 class EmbeddingStore:
     def __init__(self):
         """Initialize the embedding store with a separate embedding model."""
-        self.embedding_model = EmbeddingModel(EMBEDDING_MODEL_NAME)
+        self.embedding_model = EmbeddingModel(EMBEDDING_MODEL_NAME) #estamos uasndo la clase EmbeddingModel en vez de LocalEmbeddingModel
         self.index = None
         self.metadata = []
         self._load_or_create_index()

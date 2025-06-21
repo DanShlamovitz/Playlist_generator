@@ -73,6 +73,7 @@ class MultiEmbeddingStore:
 
         # Order the relevant fields by specificity
         relevant_fields = sorted(relevant_fields, key=lambda x: x[1], reverse=True)
+        print(f"Los campos relevantes son:\n\n{relevant_fields}")
 
         # Search for the k best songs in the most specific field
         most_specific_field = relevant_fields[0][0]

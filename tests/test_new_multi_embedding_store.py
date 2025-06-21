@@ -50,7 +50,7 @@ async def process_and_load_songs(multi_store, max_songs=10):
             
             # Analyze song using SongAnalyzer
             result = await analyzer.analyze_song(song_data)
-            
+
             # Insert into multi embedding store
             # multi_store.insert(result)
             all_songs.append(result)
@@ -101,6 +101,7 @@ async def test_multi_embedding_functionality():
         "me voy al bolo chat, dame una playlist",
         "una cancion para el auto",
         "una playlist de canciones que me saquen el llanto",
+        "I wanna listen to some 70s rock!"
         # "80s rock let's gooooooo",
         # "gimme some smooth jazz",
         # "something very weird that will freak mi out",
@@ -117,7 +118,9 @@ async def test_multi_embedding_functionality():
         try:
             # Process query
             enriched_query = await query_enricher.enrich_query(search_query)
+            # print(f"La query enriquecida es:\n\n{enriched_query}")
             structured_output = await analyzer.analyze_query(enriched_query)
+            # print(f"La query estructurada es:\n\n{structured_output}")
             
             # Add missing importance fields with default values
             importance_fields = [f"{field}_importance" for field in multi_store.fields]
@@ -163,3 +166,26 @@ async def test_multi_embedding_functionality():
 
 if __name__ == "__main__":
     asyncio.run(test_multi_embedding_functionality())
+
+
+"""
+Checklist de debuggeo - fijarnos las siguientes cosas:
+
+1. Lo que devuelve el Song Analyzer en cada campo - check! devuelve lo esperado en cada campo
+2. Si estamos guardando el embedding correcto en las bases vectoriales cuando preprocesamos las canciones (en la base artist_name guardamos el embedding del nombre del artista y no otro embedding) - check!
+3. Si el query enricher enriquece bien la query. - check a medias, a veces agrega un poco de información de más. Por ejemplo en "canción que se podría considerar como inapropiada para un niño" condiciona los géneros a hip-hop, rock o pop. Es cierto que hay más canciones inapropiadas para niños en estos géneros, pero que sea o no inapropiada para un niño no depende del género, depende de la letra de la canción.
+4. Si el query analyzer está llenando bien los campos - check!
+5. Que las bases de datos que se eligen como relevantes sean efectivamente relevantes
+6. Que se busque en el orden correcto
+7. Que se asignen bien los scores
+
+POSIBLES ERRORES O PROBLEMAS:
+
+1. En el género, el query analyzer pone, por ejemplo, 'rock, pop, electronic dance music, hip-hop'. Nosotros estamos comparando el embedding
+   de eso con el embedding del género de las canciones. Tal vez el embedding de 'rock, pop, electronic dance music, hip-hop' no es tan
+   cercano a los embeddings de 'rock', 'pop', 'electronic dance music' y 'hip-hop' por separado. Una posible solución es que haya hasta 5
+   campos de géneros (los campos son separados) en la estrucutra, y que cada campo almacene el string de un único género. Y después en el
+   algoritmo comparamos los campos de género de la query con los campos de género de las canciones. Cuantos más campos coinciden, mayor score.
+2. Estaba mal el orden de specificity.
+
+"""
