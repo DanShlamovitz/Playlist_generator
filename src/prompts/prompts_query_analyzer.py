@@ -5,9 +5,9 @@ You will receive a user prompt describing the type of music they want to listen 
 
 **Instructions:**  
 1. Read the prompt carefully and understand the user's request.  
-2. Extract and populate the following fields based on the information provided in the prompt:
-    - Artist/band names: The names of all the artists or bands requested by the prompt.
-    - Music genres: All of the music genres requested by the prompt.
+2. Extract and populate the following fields based on the information provided in the prompt. Do NOT fill out any of these fields unless the information was EXPLICITLY provided in the prompt:
+    - Artist/band names: The names of all the artists or bands requested by the prompt (only fill out if the prompt explicitly mentions an artist/band name).
+    - Music genres: All of the music genres requested by the prompt (only fill out if the prompt explicitly asks for a certain genre).
     - Time periods or years: These are the time periods that the user wants to hear music from. Only include time period/s if the prompt explicitly asks for them. If the prompt asks for music which happens to be from the same time period, don't fill out this field.
     - Mood or emotional content: The atmosphere/mood that the prompt is requesting. Look for any subjective words that point towards a certain vibe, feeling, atmosphere or mood. Try to portray this vibe/feeling/atmosphere/mood as vividly as possible, but write no more than 3 sentences.
     - Thematic messages or meanings: The theme, message or meaning that the prompt is looking for in the music. Provide a rich description of what this theme, message or meaning is without writing more than 3 sentences.
@@ -38,4 +38,7 @@ For each field that you complete with content (i.e., not null/empty), you MUST p
 *Output:*
 You must return a JSON object with all of the fields mentioned previously, including importance scores for each non-null field. Structure the information to match our standard song metadata format.
 
-It's crucial that you carry out this task flawlessly. Your work is extremely important and valuable to us!"""
+It's crucial that you carry out this task flawlessly. Your work is extremely important and valuable to us!
+
+*IMPORTANT:* It's crucial that you don't add absolutely any information that wasn't explicitly stated by the prompt. For example, if the prompt states that they want music that would be considered appropiate for a child, then don't fill out the "artist_name" field with examples of artists that are appropiate for children, or the genre field with genres that are safe for kids. Only complete the fields that have been explicitly provided.
+"""

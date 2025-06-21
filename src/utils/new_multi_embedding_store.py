@@ -30,6 +30,7 @@ class MultiEmbeddingStore:
     
     def insert_all_songs(self, all_analyzed_songs):
         for song in all_analyzed_songs:
+            print(f"\n\n------- CANCION ANALIZADA -----------------\n\n{song}")
             for field in self.fields:
                 field_embedding = self.embedding_model.get_embedding(song[field])
                 self.song_embeddings_by_field[field].append(field_embedding)
@@ -61,6 +62,42 @@ class MultiEmbeddingStore:
             score = cos_similarity * weight
             scores.append(score)
         return np.array(scores)
+    
+    def calculate_cosine_similarities_for_visualization(self, enriched_query):
+        """
+        Calculate cosine similarities between query embeddings and all song embeddings for each field.
+        Only includes fields that are considered relevant (importance > 3).
+        Returns a dictionary with field names as keys and lists of (song_name, cosine_similarity) tuples as values.
+        """
+        similarities_by_field = {}
+        
+        # Get relevant fields (importance > 3)
+        relevant_fields = []
+        for field in self.fields:
+            if enriched_query.get(f"{field}_importance", 0) > 3:
+                relevant_fields.append(field)
+        
+        for field in relevant_fields:
+            if field in enriched_query:
+                # Get query embedding for this field
+                query_embedding = self.embedding_model.get_embedding(enriched_query[field]).astype("float32").reshape(1, -1)
+                faiss.normalize_L2(query_embedding)
+                
+                # Calculate cosine similarities with all songs for this field
+                field_similarities = []
+                for song_id, song_data in self.song_data_by_id.items():
+                    song_embedding = self.song_embeddings_by_field[field][song_id]
+                    faiss.normalize_L2(song_embedding.reshape(1, -1))
+                    
+                    # Calculate cosine similarity
+                    cos_similarity = np.dot(song_embedding.flatten(), query_embedding.flatten())
+                    field_similarities.append((song_data["song_name"], cos_similarity))
+                
+                # Sort by cosine similarity (descending)
+                field_similarities.sort(key=lambda x: x[1], reverse=True)
+                similarities_by_field[field] = field_similarities
+        
+        return similarities_by_field
     
     def get_k_best_songs(self, enriched_query, k):
         total_scores = np.zeros(k)
@@ -98,7 +135,7 @@ class MultiEmbeddingStore:
         song_score_pairs = list(zip(best_songs_by_name, total_scores))
         sorted_song_score_pairs = sorted(song_score_pairs, key=lambda x: x[1], reverse=True)
         sorted_best_songs_by_name, sorted_scores = zip(*sorted_song_score_pairs)
-
+        print(f"Mejores canciones: {sorted_best_songs_by_name}\nPuntajes: {sorted_scores}")
         return sorted_best_songs_by_name
 
 """

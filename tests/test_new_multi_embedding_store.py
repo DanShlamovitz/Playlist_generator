@@ -3,6 +3,9 @@ import asyncio
 import json
 import os
 import pandas as pd
+import matplotlib.pyplot as plt
+import matplotlib.patches as mpatches
+from matplotlib import rcParams
 
 # Add the project root directory to Python path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -12,6 +15,102 @@ from src.agents.query_analyzer import QueryAnalyzer
 from src.agents.song_analyzer import SongAnalyzer
 from src.utils.new_multi_embedding_store import MultiEmbeddingStore
 from src.config import SONGS_CSV_PATH
+
+def create_cosine_similarity_graphs(similarities_by_field, query_text, query_number):
+    """
+    Create graphs showing cosine similarities between query embeddings and song embeddings for each field.
+    
+    Args:
+        similarities_by_field: Dictionary with field names as keys and lists of (song_name, cosine_similarity) tuples as values
+        query_text: The original query text
+        query_number: The query number for file naming
+    """
+    # Set up the plot style
+    plt.style.use('default')
+    rcParams['font.size'] = 10
+    
+    # Create a figure with subplots for each field
+    num_fields = len(similarities_by_field)
+    if num_fields == 0:
+        print("No fields to visualize")
+        return
+    
+    # Calculate grid dimensions - adjust for fewer fields
+    if num_fields == 1:
+        cols, rows = 1, 1
+    elif num_fields == 2:
+        cols, rows = 2, 1
+    else:
+        cols = min(3, num_fields)
+        rows = (num_fields + cols - 1) // cols
+    
+    fig, axes = plt.subplots(rows, cols, figsize=(5 * cols, 5 * rows))
+    
+    # Ensure axes is always a list/array for consistent handling
+    if num_fields == 1:
+        axes = [axes]
+    elif rows == 1 and num_fields > 1:
+        axes = axes.reshape(1, -1).flatten()
+    elif rows > 1:
+        axes = axes.flatten()
+    
+    # Create graphs for each field
+    for idx, (field, similarities) in enumerate(similarities_by_field.items()):
+        if idx >= len(axes):
+            break
+            
+        ax = axes[idx]
+        
+        # Extract song names and similarities
+        song_names = [item[0] for item in similarities]
+        cos_similarities = [item[1] for item in similarities]
+        
+        # Create bar plot
+        bars = ax.bar(range(len(song_names)), cos_similarities, 
+                     color='skyblue', edgecolor='navy', alpha=0.7)
+        
+        # Customize the plot
+        ax.set_title(f'Field: {field.replace("_", " ").title()}', fontsize=12, fontweight='bold')
+        ax.set_xlabel('Songs', fontsize=10)
+        ax.set_ylabel('Cosine Similarity', fontsize=10)
+        ax.set_ylim(-1, 1)
+        
+        # Rotate x-axis labels for better readability
+        ax.set_xticks(range(len(song_names)))
+        ax.set_xticklabels(song_names, rotation=45, ha='right', fontsize=8)
+        
+        # Add grid
+        ax.grid(True, alpha=0.3)
+        
+        # Add value labels on bars
+        for i, (bar, similarity) in enumerate(zip(bars, cos_similarities)):
+            height = bar.get_height()
+            ax.text(bar.get_x() + bar.get_width()/2., height + 0.01,
+                   f'{similarity:.3f}', ha='center', va='bottom', fontsize=8)
+        
+        # Add a horizontal line at y=0
+        ax.axhline(y=0, color='black', linestyle='-', alpha=0.3)
+    
+    # Hide empty subplots
+    for idx in range(num_fields, len(axes)):
+        axes[idx].set_visible(False)
+    
+    # Add overall title
+    fig.suptitle(f'Query {query_number}: "{query_text}"\nCosine Similarities by Relevant Fields', 
+                 fontsize=14, fontweight='bold', y=0.98)
+    
+    # Adjust layout
+    plt.tight_layout()
+    plt.subplots_adjust(top=0.92)
+    
+    # Save the plot
+    filename = f'cosine_similarities_query_{query_number}.png'
+    plt.savefig(filename, dpi=300, bbox_inches='tight')
+    print(f"📊 Graph saved as: {filename}")
+    
+    # Show the plot
+    plt.show()
+    plt.close()
 
 async def process_and_load_songs(multi_store, max_songs=10):
     """
@@ -117,16 +216,32 @@ async def test_multi_embedding_functionality():
         
         try:
             # Process query
-            enriched_query = await query_enricher.enrich_query(search_query)
+            # enriched_query = await query_enricher.enrich_query(search_query)
             # print(f"La query enriquecida es:\n\n{enriched_query}")
-            structured_output = await analyzer.analyze_query(enriched_query)
+            # structured_output = await analyzer.analyze_query(enriched_query)
             # print(f"La query estructurada es:\n\n{structured_output}")
+
+            # Without query enricher
+            structured_output = await analyzer.analyze_query(search_query)
+            print(f"La query estructurada es:\n\n{structured_output}")
             
             # Add missing importance fields with default values
             importance_fields = [f"{field}_importance" for field in multi_store.fields]
             for field in importance_fields:
                 if field not in structured_output:
                     structured_output[field] = 0.1
+            
+            # Calculate cosine similarities for visualization
+            print(f"📊 Calculating cosine similarities for visualization...")
+            similarities_by_field = multi_store.calculate_cosine_similarities_for_visualization(structured_output)
+            
+            # Show which fields are being visualized
+            relevant_fields = list(similarities_by_field.keys())
+            if relevant_fields:
+                print(f"📈 Creating visualization graphs for relevant fields: {', '.join(relevant_fields)}")
+                create_cosine_similarity_graphs(similarities_by_field, search_query, i)
+            else:
+                print(f"📈 No relevant fields found (importance > 3) - skipping visualization")
             
             # Search for songs
             sorted_song_names = multi_store.get_k_best_songs(structured_output, 5)
