@@ -11,7 +11,7 @@ from src.config import EMBEDDING_MODEL_NAME, FAISS_MULTI_VECTOR_PATH
 
 class MultiEmbeddingStore:
     def __init__(self):
-        self.embedding_model = LocalEmbeddingModel(EMBEDDING_MODEL_NAME)
+        self.embedding_model = LocalEmbeddingModel(EMBEDDING_MODEL_NAME) #TODO mejorar el modelo de embeddings
         self.keys = [
             "artist_name",
             "artist_genre",
@@ -179,6 +179,36 @@ class MultiEmbeddingStore:
         sorted_scores = [score for score, _ in sorted_pairs]
 
         return sorted_song_names, sorted_scores
+    
+    def get_k_best_songs(self, enriched_query, k):
+        final_scores = np.zeros(k)
+
+        # Define what the relevant fields are for our query
+        relevant_fields = []
+        for field in self.keys.remove("avoid"):
+            if enriched_query[f"{field}_importance"] > 3:
+                specificity = enriched_query[f"{field}_specificity"]
+                relevant_fields.append((field, specificity))
+
+        # Order the relevant fields by specificity
+        relevant_fields = sorted(relevant_fields, key=lambda x: x[1], reverse=True)
+
+        # Search for the k best songs in the most specific field
+        most_specific_field = relevant_fields[0]
+        most_specific_field_query = self.embedding_model(enriched_query[f"{most_specific_field}"])
+        songs, song_names, _ = self.k_nearest_songs(most_specific_field_query, most_specific_field, k)
+        
+        # Assign initial scores for the songs
+        total_scores += self.assign_scores(songs, most_specific_field_query, enriched_query[f"{most_specific_field}_importance"])
+        
+        # Update scores based on the rest of the relevant fields
+        for field in relevant_fields[1:]:
+            if field == "avoid": # Penalize songs if they resemble what should be avoided
+                query = self.embedding_model(enriched_query[f"{field}"])
+                total_scores -= self.assign_scores()
+            else:
+                query = self.embedding_model(enriched_query[f"{field}"])
+                total_scores += self.assign_scores(songs, )
 
     def save_all_vector_stores(self):
         """Save all FAISS indices and metadata to disk"""
@@ -251,3 +281,18 @@ class MultiEmbeddingStore:
             print(f"Error loading vector stores: {e}")
             print("Initializing empty vector stores...")
             self.create_all_vector_stores()
+
+"""
+Idea de como mejorar el algoritmo de busqueda:
+
+1. Ordenamos los campos de la query segun su especificidad
+2. Definimos en qué índices nos va a interesar buscar según la importancia de cada campo de la query.
+   Solamente vamos a buscar canciones en los índices cuyos campos tienen más de 3 de score de importancia.
+3. En esas bases de datos, buscamos en orden de especificidad. Comenzamos buscando en la base de datos correspondiente al campo con
+   mayor especificidad las 200 canciones con mayor similitud coseno con la query en ese campo.
+4. Le asignamos un score a esas 200 canciones. Este score será la sumatoria de  score de importancia * similutd coseno. Pero a medida que vayamos
+   buscando en más índices, este score se va a ir actualizando. Nos va a quedar una sumatoria de importance_i * similitud_coseno_i.
+5. Repesamos todo según el índice de avoid. Le restamos al score de cada canción importance_avoid * similitud_coseno_avoid
+6. Ordenamos las canciones por score y las devolvemos.
+
+"""
