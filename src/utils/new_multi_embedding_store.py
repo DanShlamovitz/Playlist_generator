@@ -26,6 +26,7 @@ class MultiEmbeddingStore:
             "locale_or_culture",
             "circumstance",
             "length",
+            "avoid",
             # "avoid"
         ]
         self.faiss_indices_by_field = {field : [] for field in self.fields}
@@ -33,7 +34,7 @@ class MultiEmbeddingStore:
     
     def insert_all_songs(self, all_analyzed_songs):
         for song in all_analyzed_songs:
-            print(f"\n\n------- CANCION ANALIZADA -----------------\n\n{song}")
+            print(f"\n\n------- CANCION ANALIZADA, HACIENDO LOS EMBEDDINGS E INSERTANDO LOS CAMPOS -----------------\n\n{song}")
             for field in self.fields:
                 field_embedding = self.embedding_model.get_embedding(song[field])
                 self.song_embeddings_by_field[field].append(field_embedding)

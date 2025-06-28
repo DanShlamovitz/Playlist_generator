@@ -232,10 +232,7 @@ async def test_multi_embedding_functionality():
             # Process query
             enriched_query = await query_enricher.enrich_query(search_query)
             print(f"La query enriquecida es:\n\n{enriched_query}")
-            # structured_output = await analyzer.analyze_query(enriched_query)
-            # print(f"La query estructurada es:\n\n{structured_output}")
 
-            # Without query enricher
             structured_output = await analyzer.analyze_query(enriched_query)
             print(f"La query estructurada es:\n\n{structured_output}")
             
