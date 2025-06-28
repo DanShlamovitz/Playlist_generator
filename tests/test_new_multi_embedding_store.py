@@ -9,6 +9,8 @@ from matplotlib import rcParams
 import numpy as np
 import seaborn as sns
 
+
+
 # Add the project root directory to Python path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -17,6 +19,7 @@ from src.agents.query_analyzer import QueryAnalyzer
 from src.agents.song_analyzer import SongAnalyzer
 from src.utils.new_multi_embedding_store import MultiEmbeddingStore
 from src.config import SONGS_CSV_PATH
+from src.utils.spotify import SpotifyPlaylistCreator
 
 def create_cosine_similarity_graphs(similarities_by_field, query_text, query_number):
     """
@@ -216,13 +219,7 @@ async def test_multi_embedding_functionality():
     print(f"\n=== TESTING SEARCH WITH REAL SONG DATABASE ===\n")
     
     search_queries = [
-        "Quiero una canción que tenga letras o contenido que no sería adecuado para que escuche un niño pequeño",
-        "Busco una canción que me haga recordar a mi ex novia, algo nostálgico pero no necesariamente triste",
-        "Recomendame canciones con mucho ritmo y energía para motivarme durante una rutina intensa de ejercicio",
-        "Me estoy yendo al boliche con amigos, pasame una playlist para levantar el ánimo y empezar la noche con todo",
-        "Quiero una canción ideal para escuchar mientras manejo por la ruta, que me relaje y acompañe el viaje",
-        "Necesito una playlist con canciones tan tristes o emotivas que me ayuden a llorar y desahogarme",
-        "Tengo ganas de escuchar rock clásico de los años 70, con guitarras potentes y mucha personalidad"
+        "Quiero que me armes una playlist de 3 canciones de rock setentero para escuchar de artistas de cualquier parte del mundo, me gusta que las canciones tengan guitarras electricas y acusticas",
     ]
     
     query_enricher = QueryEnricher()
@@ -248,6 +245,9 @@ async def test_multi_embedding_functionality():
                 if field not in structured_output:
                     structured_output[field] = 0.1
             
+            number_of_songs = structured_output["number_of_requested_songs"]
+            print(f"El número de canciones solicitadas es: {number_of_songs}")
+            
             # Calculate cosine similarities for visualization
             print(f"📊 Calculating cosine similarities for visualization...")
             similarities_by_field = multi_store.calculate_cosine_similarities_for_visualization(structured_output)
@@ -261,7 +261,18 @@ async def test_multi_embedding_functionality():
                 print(f"📈 No relevant fields found (importance > 3) - skipping visualization")
             
             # Search for songs
-            sorted_song_names = multi_store.get_k_best_songs(structured_output, 5)
+            sorted_song_names = multi_store.get_k_best_songs(structured_output, min(number_of_songs, 5))
+
+            # Convert song names to proper format for Spotify API
+            songs_for_spotify = [{"song_name": song_name} for song_name in sorted_song_names]
+
+            spotify_client = SpotifyPlaylistCreator()
+            spotify_client.create_playlist(
+                songs=songs_for_spotify,
+                playlist_name=f"PRIMERA PLAYLIST COMPLETAMENTE AI GENERATED",
+                description=search_query,
+                public=True
+            )
             
             # Display results
             print(f"🔍 CANCIONES ENCONTRADAS:")
