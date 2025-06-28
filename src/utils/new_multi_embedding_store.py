@@ -6,12 +6,15 @@ import faiss
 import numpy as np
 from typing import List, Dict, Any, Optional
 import pickle
-from src.models.embedding_model import LocalEmbeddingModel
+from src.models.embedding_model import LocalEmbeddingModel, AzureEmbeddingModel
 from src.config import EMBEDDING_MODEL_NAME, FAISS_MULTI_VECTOR_PATH
+from dotenv import load_dotenv
 
+load_dotenv()
+EMBEDDING_DEPLOYMENT = os.getenv('EMBEDDING_DEPLOYMENT')
 class MultiEmbeddingStore:
     def __init__(self):
-        self.embedding_model = LocalEmbeddingModel(EMBEDDING_MODEL_NAME) #TODO mejorar el modelo de embeddings
+        self.embedding_model = AzureEmbeddingModel(EMBEDDING_DEPLOYMENT) #TODO mejorar el modelo de embeddings
         self.fields = [
             # "song_name", #TODO descomentar si todo funciona
             "artist_name",

@@ -6,6 +6,8 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 from matplotlib import rcParams
+import numpy as np
+import seaborn as sns
 
 # Add the project root directory to Python path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -26,7 +28,10 @@ def create_cosine_similarity_graphs(similarities_by_field, query_text, query_num
         query_number: The query number for file naming
     """
     # Set up the plot style
-    plt.style.use('default')
+    sns.set_style("whitegrid")
+    sns.set_context("notebook", font_scale=1.1)
+    rcParams['font.family'] = 'sans-serif'
+    rcParams['font.sans-serif'] = ['Arial']
     rcParams['font.size'] = 10
     
     # Create a figure with subplots for each field
@@ -44,15 +49,27 @@ def create_cosine_similarity_graphs(similarities_by_field, query_text, query_num
         cols = min(3, num_fields)
         rows = (num_fields + cols - 1) // cols
     
-    fig, axes = plt.subplots(rows, cols, figsize=(5 * cols, 5 * rows))
+    # Create figure with more space for title
+    fig = plt.figure(figsize=(5 * cols, 5 * rows + 1))
     
-    # Ensure axes is always a list/array for consistent handling
-    if num_fields == 1:
-        axes = [axes]
-    elif rows == 1 and num_fields > 1:
-        axes = axes.reshape(1, -1).flatten()
-    elif rows > 1:
-        axes = axes.flatten()
+    # Create a gridspec that leaves space for the title
+    gs = fig.add_gridspec(rows + 1, cols, height_ratios=[0.5] + [1] * rows)
+    
+    # Add overall title in the reserved space
+    fig.text(0.5, 0.95, f'Query {query_number}:', 
+             fontsize=14, fontweight='bold', ha='center')
+    fig.text(0.5, 0.92, f'"{query_text}"',
+             fontsize=12, style='italic', ha='center')
+    fig.text(0.5, 0.89, 'Cosine Similarities by Relevant Fields',
+             fontsize=12, ha='center')
+    
+    # Create axes for each field
+    axes = []
+    for i in range(rows):
+        for j in range(cols):
+            if i * cols + j < num_fields:
+                ax = fig.add_subplot(gs[i + 1, j])
+                axes.append(ax)
     
     # Create graphs for each field
     for idx, (field, similarities) in enumerate(similarities_by_field.items()):
@@ -65,47 +82,52 @@ def create_cosine_similarity_graphs(similarities_by_field, query_text, query_num
         song_names = [item[0] for item in similarities]
         cos_similarities = [item[1] for item in similarities]
         
-        # Create bar plot
+        # Create bar plot with gradient colors based on similarity values
+        palette = sns.color_palette("RdBu_r", n_colors=len(cos_similarities))
         bars = ax.bar(range(len(song_names)), cos_similarities, 
-                     color='skyblue', edgecolor='navy', alpha=0.7)
+                     color=palette, alpha=0.7)
         
         # Customize the plot
-        ax.set_title(f'Field: {field.replace("_", " ").title()}', fontsize=12, fontweight='bold')
-        ax.set_xlabel('Songs', fontsize=10)
-        ax.set_ylabel('Cosine Similarity', fontsize=10)
+        field_name = field.replace("_", " ").title()
+        ax.set_title(f'{field_name}', fontsize=12, fontweight='bold', pad=15)
+        ax.set_xlabel('Songs', fontsize=10, labelpad=10)
+        ax.set_ylabel('Cosine Similarity', fontsize=10, labelpad=10)
         ax.set_ylim(-1, 1)
         
         # Rotate x-axis labels for better readability
         ax.set_xticks(range(len(song_names)))
         ax.set_xticklabels(song_names, rotation=45, ha='right', fontsize=8)
         
-        # Add grid
-        ax.grid(True, alpha=0.3)
-        
-        # Add value labels on bars
+        # Add value labels on bars with improved positioning
         for i, (bar, similarity) in enumerate(zip(bars, cos_similarities)):
             height = bar.get_height()
-            ax.text(bar.get_x() + bar.get_width()/2., height + 0.01,
-                   f'{similarity:.3f}', ha='center', va='bottom', fontsize=8)
+            label_y = height + 0.02 if height >= 0 else height - 0.06
+            color = 'black' if abs(height) < 0.5 else 'white'
+            ax.text(bar.get_x() + bar.get_width()/2., label_y,
+                   f'{similarity:.3f}', ha='center', va='bottom', 
+                   fontsize=8, color=color, fontweight='bold')
         
-        # Add a horizontal line at y=0
-        ax.axhline(y=0, color='black', linestyle='-', alpha=0.3)
+        # Add a horizontal line at y=0 with lower opacity
+        ax.axhline(y=0, color='black', linestyle='-', alpha=0.2, linewidth=1)
+        
+        # Remove top and right spines
+        sns.despine(ax=ax)
+        
+        # Make left and bottom spines gray
+        ax.spines['left'].set_color('gray')
+        ax.spines['bottom'].set_color('gray')
     
     # Hide empty subplots
     for idx in range(num_fields, len(axes)):
         axes[idx].set_visible(False)
     
-    # Add overall title
-    fig.suptitle(f'Query {query_number}: "{query_text}"\nCosine Similarities by Relevant Fields', 
-                 fontsize=14, fontweight='bold', y=0.98)
-    
-    # Adjust layout
+    # Adjust layout with more space at the top
     plt.tight_layout()
-    plt.subplots_adjust(top=0.92)
+    plt.subplots_adjust(top=0.85)
     
-    # Save the plot
+    # Save the plot with high quality
     filename = f'cosine_similarities_query_{query_number}.png'
-    plt.savefig(filename, dpi=300, bbox_inches='tight')
+    plt.savefig(filename, dpi=300, bbox_inches='tight', facecolor='white')
     print(f"📊 Graph saved as: {filename}")
     
     # Show the plot
@@ -194,18 +216,13 @@ async def test_multi_embedding_functionality():
     print(f"\n=== TESTING SEARCH WITH REAL SONG DATABASE ===\n")
     
     search_queries = [
-        "Cancion que se podría considerar como inapropiada para un niño",
-        "Cancion para pensar en mi ex novia",
-        "upbeat songs for workout",
-        "me voy al bolo chat, dame una playlist",
-        "una cancion para el auto",
-        "una playlist de canciones que me saquen el llanto",
-        "I wanna listen to some 70s rock!"
-        # "80s rock let's gooooooo",
-        # "gimme some smooth jazz",
-        # "something very weird that will freak mi out",
-        # "No quiero que me recomiendes rock de los 80s",
-        # "GIRLY POP!!!!!!!!!!!!!!!"
+        "Quiero una canción que tenga letras o contenido que no sería adecuado para que escuche un niño pequeño",
+        "Busco una canción que me haga recordar a mi ex novia, algo nostálgico pero no necesariamente triste",
+        "Recomendame canciones con mucho ritmo y energía para motivarme durante una rutina intensa de ejercicio",
+        "Me estoy yendo al boliche con amigos, pasame una playlist para levantar el ánimo y empezar la noche con todo",
+        "Quiero una canción ideal para escuchar mientras manejo por la ruta, que me relaje y acompañe el viaje",
+        "Necesito una playlist con canciones tan tristes o emotivas que me ayuden a llorar y desahogarme",
+        "Tengo ganas de escuchar rock clásico de los años 70, con guitarras potentes y mucha personalidad"
     ]
     
     query_enricher = QueryEnricher()
@@ -216,13 +233,13 @@ async def test_multi_embedding_functionality():
         
         try:
             # Process query
-            # enriched_query = await query_enricher.enrich_query(search_query)
-            # print(f"La query enriquecida es:\n\n{enriched_query}")
+            enriched_query = await query_enricher.enrich_query(search_query)
+            print(f"La query enriquecida es:\n\n{enriched_query}")
             # structured_output = await analyzer.analyze_query(enriched_query)
             # print(f"La query estructurada es:\n\n{structured_output}")
 
             # Without query enricher
-            structured_output = await analyzer.analyze_query(search_query)
+            structured_output = await analyzer.analyze_query(enriched_query)
             print(f"La query estructurada es:\n\n{structured_output}")
             
             # Add missing importance fields with default values

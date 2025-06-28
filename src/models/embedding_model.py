@@ -93,31 +93,30 @@ class LocalEmbeddingModel(EmbeddingModel):
 
 
 class AzureEmbeddingModel(EmbeddingModel):
-    """Azure AI embedding model implementation."""
+    """Azure OpenAI embedding model implementation."""
     
     def __init__(self, deployment_name: str = None):
         """
-        Initialize the Azure AI embedding model.
+        Initialize the Azure OpenAI embedding model.
         
         Args:
-            deployment_name (str): Name of the deployment in Azure AI
+            deployment_name (str): Name of the deployment in Azure OpenAI
         """
         self.azure_endpoint = os.getenv('EMBEDDING_ENDPOINT')
         self.azure_api_key = os.getenv('EMBEDDING_API_KEY')
-        self.azure_api_version = os.getenv('VERSION', '2024-02-01')
+        self.azure_api_version = '2024-02-15-preview'
         self.deployment_name = deployment_name or os.getenv('EMBEDDING_DEPLOYMENT')
         
         if not self.azure_endpoint or not self.azure_api_key:
             raise ValueError(
-                "Azure AI endpoint and API key are required. "
-                "Set AZURE_AI_EMBEDDING_ENDPOINT and AZURE_AI_EMBEDDING_API_KEY environment variables."
+                "Azure OpenAI endpoint and API key are required. "
+                "Set EMBEDDING_ENDPOINT and EMBEDDING_API_KEY environment variables."
             )
         
-        # For Azure, we need to get the dimension from the first call or set a default
-        self._embedding_dimension = int(os.getenv('AZURE_AI_EMBEDDING_DIMENSION', '1536'))
-        self._dimension_detected = False
+        # For Azure OpenAI embeddings, we'll use the standard dimension
+        self._embedding_dimension = 1536  # Standard for text-embedding-ada-002
         
-        print(f"🔵 Using Azure AI Embedding: {self.deployment_name}")
+        print(f"🔵 Using Azure OpenAI Embedding: {self.deployment_name}")
         print(f"   Endpoint: {self.azure_endpoint}")
     
     @property
@@ -125,12 +124,13 @@ class AzureEmbeddingModel(EmbeddingModel):
         """Get the dimension of the embeddings produced by this model."""
         return self._embedding_dimension
     
-    async def _get_azure_embedding_async(self, texts: List[str]) -> np.ndarray:
+    async def _get_azure_embedding_async(self, texts: List[str], normalize: bool = True) -> np.ndarray:
         """
-        Get embeddings from Azure AI endpoint asynchronously.
+        Get embeddings from Azure OpenAI endpoint asynchronously.
         
         Args:
             texts (List[str]): List of texts to embed
+            normalize (bool): Whether to normalize the embeddings (default: True)
             
         Returns:
             np.ndarray: Array of embeddings
@@ -142,47 +142,58 @@ class AzureEmbeddingModel(EmbeddingModel):
             "api-key": self.azure_api_key
         }
         
-        payload = {
-            "input": texts,
-            "model": self.deployment_name
-        }
+        # Azure OpenAI expects a single string for input, not a list
+        if len(texts) == 1:
+            payload = {
+                "input": texts[0]
+            }
+        else:
+            payload = {
+                "input": texts
+            }
         
         params = {
             "api-version": self.azure_api_version
         }
         
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            response = await client.post(
-                url,
-                headers=headers,
-                json=payload,
-                params=params
-            )
-            response.raise_for_status()
-            
-            result = response.json()
-            
-            # Extract embeddings from Azure AI response
-            embeddings = []
-            for item in result["data"]:
-                embeddings.append(item["embedding"])
-            
-            embeddings_array = np.array(embeddings)
-            
-            # Update dimension if we detected it for the first time
-            if not self._dimension_detected and embeddings_array.shape[1] != self._embedding_dimension:
-                self._embedding_dimension = embeddings_array.shape[1]
-                self._dimension_detected = True
-                print(f"   Auto-detected embedding dimension: {self._embedding_dimension}")
-            
-            return embeddings_array
+        try:
+            async with httpx.AsyncClient(timeout=30.0) as client:
+                response = await client.post(
+                    url,
+                    headers=headers,
+                    json=payload,
+                    params=params
+                )
+                response.raise_for_status()
+                
+                result = response.json()
+                
+                # Extract embeddings from Azure OpenAI response
+                if len(texts) == 1:
+                    embeddings = [result["data"][0]["embedding"]]
+                else:
+                    embeddings = [item["embedding"] for item in result["data"]]
+                
+                # Convert to numpy array
+                embeddings_array = np.array(embeddings, dtype=np.float32)
+                
+                # Apply normalization if requested
+                if normalize:
+                    embeddings_array = embeddings_array / np.linalg.norm(embeddings_array, axis=1, keepdims=True)
+                
+                return embeddings_array
+                
+        except Exception as e:
+            print(f"Error getting embeddings from Azure OpenAI: {str(e)}")
+            raise
     
-    def _get_azure_embedding_sync(self, texts: List[str]) -> np.ndarray:
+    def _get_azure_embedding_sync(self, texts: List[str], normalize: bool = True) -> np.ndarray:
         """
-        Synchronous wrapper for Azure AI embedding calls.
+        Synchronous wrapper for Azure OpenAI embedding calls.
         
         Args:
             texts (List[str]): List of texts to embed
+            normalize (bool): Whether to normalize the embeddings (default: True)
             
         Returns:
             np.ndarray: Array of embeddings
@@ -194,14 +205,14 @@ class AzureEmbeddingModel(EmbeddingModel):
                 # If loop is already running, create a new one in a thread
                 import concurrent.futures
                 with concurrent.futures.ThreadPoolExecutor() as executor:
-                    future = executor.submit(asyncio.run, self._get_azure_embedding_async(texts))
+                    future = executor.submit(asyncio.run, self._get_azure_embedding_async(texts, normalize))
                     return future.result()
             else:
                 # Use the existing loop
-                return loop.run_until_complete(self._get_azure_embedding_async(texts))
+                return loop.run_until_complete(self._get_azure_embedding_async(texts, normalize))
         except RuntimeError:
             # No event loop, create a new one
-            return asyncio.run(self._get_azure_embedding_async(texts))
+            return asyncio.run(self._get_azure_embedding_async(texts, normalize))
     
     def get_embedding(self, text: Union[str, List[str]], normalize: bool = True) -> np.ndarray:
         """
@@ -217,12 +228,10 @@ class AzureEmbeddingModel(EmbeddingModel):
         if isinstance(text, str):
             text = [text]
         
-        embeddings = self._get_azure_embedding_sync(text)
+        # Get embeddings with normalization handled internally (same as sentence-transformers)
+        embeddings = self._get_azure_embedding_sync(text, normalize)
         
-        # Apply normalization if requested
-        if normalize:
-            embeddings = embeddings / np.linalg.norm(embeddings, axis=1, keepdims=True)
-        
+        # Ensure same shape behavior as sentence-transformers
         if len(text) == 1:
             return embeddings.reshape(1, -1)
         
@@ -230,7 +239,7 @@ class AzureEmbeddingModel(EmbeddingModel):
     
     async def get_embedding_async(self, text: Union[str, List[str]], normalize: bool = True) -> np.ndarray:
         """
-        Async version of get_embedding for better performance with Azure AI.
+        Async version of get_embedding for better performance with Azure OpenAI.
         
         Args:
             text (str or List[str]): Text or list of texts to get embeddings for
@@ -242,12 +251,10 @@ class AzureEmbeddingModel(EmbeddingModel):
         if isinstance(text, str):
             text = [text]
         
-        embeddings = await self._get_azure_embedding_async(text)
+        # Get embeddings with normalization handled internally (same as sentence-transformers)
+        embeddings = await self._get_azure_embedding_async(text, normalize)
         
-        # Apply normalization if requested
-        if normalize:
-            embeddings = embeddings / np.linalg.norm(embeddings, axis=1, keepdims=True)
-        
+        # Ensure same shape behavior as sentence-transformers
         if len(text) == 1:
             return embeddings.reshape(1, -1)
         
