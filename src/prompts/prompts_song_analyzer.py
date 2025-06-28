@@ -13,7 +13,7 @@ You must populate the following fields based on the information you received abo
     - Number of songs:  This value is *always* equal to 1.
     - Language: This refers to the language in which the song was written.
     - Locale/culture: The place and/or culture of origin of the requested song. Describe, if applicable, what culture the song is associated to. Also mention where the song is from, or which places it's related to. Write no more than 3 sentences.
-    - Instrumental (true or false): Whether or not the song is instrumental. The only values that this can take are 'true' or 'false'
+    - Instrumental: The instruments/vocals that are used in the song. What the most characteristic instruments and vocal resources/techinques of the song are.
     - Circumstance in which the song is likely to be listened to: Circumstances or scenarios in which the song would most likely be listened to.
     - Length: How long the song is. This must be expressed in the format <minutes>:<seconds>.
     
@@ -32,7 +32,7 @@ You must populate the following fields based on your knowledge of the song:
     - Number of songs:  This value is *always* equal to 1.
     - Language: This refers to the language in which the song was written.
     - Locale/culture: The place and/or culture of origin of the requested song. Describe, if applicable, what culture the song is associated to. Also mention where the song is from, or which places it's related to. Write no more than 3 sentences.
-    - Instrumental (true or false): Whether or not the song is instrumental. The only values that this can take are 'true' or 'false'
+    - Instrumental: The instruments/vocals that are used in the song. What the most characteristic instruments and vocal resources/techinques of the song are.
     - Circumstance in which the song is likely to be listened to: Circumstances or scenarios in which the song would most likely be listened to.
     - Length: How long the song is. This must be expressed in the format <minutes>:<seconds>.
     

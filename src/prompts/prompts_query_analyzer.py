@@ -14,7 +14,7 @@ You will receive a user prompt describing the type of music they want to listen 
     - Number of songs requested (if specified):  The number of songs requested by the prompt. Only include if an explicit number is given.
     - Language: This refers to the language in which the songs are written. The prompt might ask for songs that are exclusively in a certain language or languages.
     - Locale/culture: The place and/or culture of origin of the requested music. The prompt might ask for music that comes from a certain place (this can be a country, a city, a region, a neigbourhood or anything of the sort). On top of this, the prompt could also request for the music to be from a specific culture or cultures. Include any requested cultures in this field.
-    - Instrumental (true or false): Whether or not the music requested for is instrumental.
+    - Instrumental: The instruments/vocals that are used in the requested music.
     - Circumstance in which the music is to be listened to: The prompt might ask for music that is ideal for a specific scenario or situation.
     - Length: Any restrictions with respect to the length of the songs.
     - Avoid: Any trait or characteristic that the user wants to exclude from the music. Things to avoid. Any particular artists/bands, albums, songs, genres or instruments that the user wants to avoid. *IMPORTANT:* In this field, you must not include the fact that the user wants to avoid this. Simply WHAT they want to avoid. For example: "The user doesn't want music from the pop or rock genres" would be wrong! Instead, just say "music from the pop or rock genres".

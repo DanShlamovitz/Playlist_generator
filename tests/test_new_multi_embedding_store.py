@@ -9,8 +9,6 @@ from matplotlib import rcParams
 import numpy as np
 import seaborn as sns
 
-
-
 # Add the project root directory to Python path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 

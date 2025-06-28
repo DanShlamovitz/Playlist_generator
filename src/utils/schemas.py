@@ -41,7 +41,7 @@ class QueryStructureModel(BaseModel):
     locale_or_culture_importance: Optional[int] = Field(description="Importance score (1-10) for locale_or_culture field. Mandatory if locale_or_culture is filled.")
     locale_or_culture_specificity: int = 7
     
-    instrumental: Optional[bool] = Field(description="Whether or not the music is instrumental.")
+    instrumental: Optional[str] = Field(description="The instruments/vocals that are used in the music. What the most characteristic instruments and vocals are.")
     instrumental_importance: Optional[int] = Field(description="Importance score (1-10) for instrumental field. Mandatory if instrumental is filled.")
     instrumental_specificity: int = 0
     
@@ -70,7 +70,7 @@ class SongStructureModel(BaseModel):
     number_of_songs: int = 1
     language: Optional[str] = Field(description="This refers to the language in which the song is written.")
     locale_or_culture: Optional[str] = Field(description="The place and/or culture of origin of the song.")
-    instrumental: Optional[bool] = Field(description="Whether or not the song is instrumental.")
+    instrumental: Optional[str] = Field(description="The instruments/vocals that are used in the song. What the most characteristic instruments and vocals of the song are.")
     circumstance: Optional[str] = Field(description="Circumstances or scenarios in which the song would most likely be listened to.")
     length: Optional[str] = Field(description="The length of the song, expressed as <minutes>:<seconds>.")
     avoid: str = ""

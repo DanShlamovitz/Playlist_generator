@@ -16,7 +16,7 @@ class MultiEmbeddingStore:
     def __init__(self):
         self.embedding_model = AzureEmbeddingModel(EMBEDDING_DEPLOYMENT) #TODO mejorar el modelo de embeddings
         self.fields = [
-            # "song_name", #TODO descomentar si todo funciona
+            "song_name", #TODO descomentar si todo funcionas
             "artist_name",
             "artist_genre",
             "time_period",
@@ -26,8 +26,8 @@ class MultiEmbeddingStore:
             "locale_or_culture",
             "circumstance",
             "length",
+            "instrumental",
             "avoid",
-            # "avoid"
         ]
         self.faiss_indices_by_field = {field : [] for field in self.fields}
         self.song_embeddings_by_field = {field : [] for field in self.fields}
