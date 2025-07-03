@@ -10,9 +10,27 @@ A sophisticated playlist generator that uses Azure OpenAI and natural language p
 - **FAISS Vector Database**: High-performance similarity search with cosine similarity
 - **Real Song Database**: Load and process songs from CSV datasets
 - **Query Enrichment**: Enhance user queries with musical context and terminology
-- **Web Interface**: User-friendly Streamlit interface for easy playlist generation
-- **Spotify Integration**: Direct playlist creation in your Spotify account
+- **Modern Web Interface**: Beautiful Streamlit interface with Spotify-inspired design
+- **Direct Spotify Integration**: Create playlists in your Spotify account with one click
 - **Docker Support**: Containerized deployment for easy setup
+
+## 💫 Web Interface Features
+
+Our modern Streamlit interface offers:
+
+- **Elegant Dark Theme**: Spotify-inspired dark mode with gradient backgrounds
+- **Glassmorphism Effects**: Modern glass-like cards with subtle blur effects
+- **Responsive Design**: Adapts beautifully to different screen sizes
+- **Interactive Elements**: 
+  - Natural language query input
+  - One-click Spotify playlist creation
+  - Real-time song card display
+- **Visual Feedback**:
+  - Loading animations
+  - Success celebrations
+  - Hover effects
+  - Beautiful typography
+- **Simplified UX**: Clean, intuitive interface focused on the essentials
 
 ## 🏗️ Project Structure
 
@@ -65,22 +83,16 @@ make terminal
 python scripts/preprocess_songs.py
 ```
 
-3. **Choose your preferred interface:**
+3. **Launch the Web Interface:**
+```bash
+streamlit run scripts/app.py
+```
 
-   **Web Interface (Recommended):**
-   ```bash
-   streamlit run scripts/app.py
-   ```
-   This will open a user-friendly web interface where you can:
-   - Enter natural language queries
-   - Adjust the number of songs
-   - Toggle Spotify playlist creation
-   - View results in a clean format
-
-   **Command Line Interface:**
-   ```bash
-   python scripts/find_similar_songs.py "happy upbeat songs for dancing"
-   ```
+The web interface will open automatically in your browser, where you can:
+- Enter natural language queries to describe your desired playlist
+- Create playlists directly in your Spotify account
+- Experience our beautiful, Spotify-inspired dark theme
+- View results in an elegant card-based layout
 
 ### Direct Python Setup
 
@@ -101,13 +113,8 @@ export AZURE_OPENAI_ENDPOINT="your_endpoint"
 # First, process the song database
 python scripts/preprocess_songs.py
 
-# Then choose your interface:
-
-# Web Interface (Recommended)
+# Then launch the web interface
 streamlit run scripts/app.py
-
-# OR Command Line Interface
-python scripts/find_similar_songs.py "romantic ballads"
 ```
 
 ## 🎵 Available Scripts
@@ -141,11 +148,13 @@ Launch the Streamlit web interface:
 streamlit run scripts/app.py
 ```
 Features:
-- User-friendly interface
-- Real-time song search
-- Adjustable number of songs (1-50)
-- One-click Spotify playlist creation
-- Clear result visualization
+- Modern Spotify-inspired dark theme
+- Elegant glassmorphism design
+- Natural language query input
+- Direct Spotify playlist creation
+- Beautiful song card display
+- Interactive animations and effects
+- Responsive layout for all devices
 
 ## 🧠 Multi-Field Embedding System
 
