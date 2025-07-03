@@ -26,11 +26,12 @@ class SpotifyPlaylistCreator:
             client_id=self.client_id,
             client_secret=self.client_secret,
             redirect_uri=self.redirect_uri,
-            scope="playlist-modify-public playlist-modify-private"
+            scope="playlist-modify-public playlist-modify-private user-read-private"
         ))
         
         # Get current user info
-        self.user_id = self.sp.current_user()['id']
+        self.user_info = self.sp.current_user()
+        self.user_id = self.user_info['id']
         print(f"🎵 Connected to Spotify as user: {self.user_id}")
     
     def search_track(self, song_name: str, artist_name: Optional[str] = None) -> Optional[str]:
@@ -68,7 +69,7 @@ class SpotifyPlaylistCreator:
     
     def create_playlist(self, 
                        songs: List[Dict[str, str]], 
-                       playlist_name: str,
+                       playlist_name: str = "AI Generated Playlist",
                        description: str = "",
                        public: bool = True) -> Optional[str]:
         """
@@ -90,7 +91,7 @@ class SpotifyPlaylistCreator:
                 user=self.user_id,
                 name=playlist_name,
                 public=public,
-                description=description
+                description=description or "Created by AI Playlist Generator"
             )
             
             print(f"\n🎵 Created playlist: {playlist_name}")
@@ -98,8 +99,12 @@ class SpotifyPlaylistCreator:
             # Search and collect track URIs
             track_uris = []
             for song in songs:
-                song_name = song.get('song_name')
-                artist_name = song.get('artist_name')
+                if isinstance(song, str):
+                    song_name = song
+                    artist_name = None
+                else:
+                    song_name = song.get('song_name')
+                    artist_name = song.get('artist_name')
                 
                 if not song_name:
                     continue

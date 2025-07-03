@@ -18,6 +18,7 @@ You will receive a user prompt describing the type of music they want to listen 
     - Circumstance in which the music is to be listened to: The prompt might ask for music that is ideal for a specific scenario or situation.
     - Length: Any restrictions with respect to the length of the songs.
     - Avoid: Any trait or characteristic that the user wants to exclude from the music. Things to avoid. Any particular artists/bands, albums, songs, genres or instruments that the user wants to avoid. *IMPORTANT:* In this field, you must not include the fact that the user wants to avoid this. Simply WHAT they want to avoid. For example: "The user doesn't want music from the pop or rock genres" would be wrong! Instead, just say "music from the pop or rock genres".
+    - Playlist name: The name of the playlist that the user wants to create from 2 to 7 words describning what the playlist is about.
 
 3. provide informations about the number of song requested by the user. 
 

@@ -10,6 +10,8 @@ A sophisticated playlist generator that uses Azure OpenAI and natural language p
 - **FAISS Vector Database**: High-performance similarity search with cosine similarity
 - **Real Song Database**: Load and process songs from CSV datasets
 - **Query Enrichment**: Enhance user queries with musical context and terminology
+- **Web Interface**: User-friendly Streamlit interface for easy playlist generation
+- **Spotify Integration**: Direct playlist creation in your Spotify account
 - **Docker Support**: Containerized deployment for easy setup
 
 ## 🏗️ Project Structure
@@ -24,16 +26,18 @@ A sophisticated playlist generator that uses Azure OpenAI and natural language p
 │   ├── models/                    # Data models and embedding
 │   │   └── embedding_model.py     # Sentence transformer models
 │   ├── utils/                     # Core utilities
-│   │   ├── multi_embedding_store.py  # Multi-field FAISS store (NEW!)
+│   │   ├── multi_embedding_store.py  # Multi-field FAISS store
+│   │   ├── spotify.py            # Spotify playlist creation
 │   │   └── embedding_store.py     # Legacy single-field store
 │   ├── search_algorithm/          # Search logic
 │   ├── prompts/                   # AI prompts and templates
 │   └── config.py                  # Configuration settings
-├── scripts/                       # Execution scripts
+├── scripts/
 │   ├── preprocess_songs.py       # Load songs into database
-│   └── find_similar_songs.py     # Search for similar songs
+│   ├── find_similar_songs.py     # Search for similar songs
+│   └── app.py                    # Streamlit web interface
 ├── tests/                         # Comprehensive test suite
-│   ├── test_multi_embedding_store.py  # Multi-field store tests (NEW!)
+│   ├── test_multi_embedding_store.py  # Multi-field store tests
 │   ├── test_query_enricher.py    # Query enrichment tests
 │   ├── test_query_analyzer.py    # Query analysis tests
 │   └── test_song_analyzer.py     # Song analysis tests
@@ -61,10 +65,22 @@ make terminal
 python scripts/preprocess_songs.py
 ```
 
-3. **Search for similar songs:**
-```bash
-python scripts/find_similar_songs.py "happy upbeat songs for dancing"
-```
+3. **Choose your preferred interface:**
+
+   **Web Interface (Recommended):**
+   ```bash
+   streamlit run scripts/app.py
+   ```
+   This will open a user-friendly web interface where you can:
+   - Enter natural language queries
+   - Adjust the number of songs
+   - Toggle Spotify playlist creation
+   - View results in a clean format
+
+   **Command Line Interface:**
+   ```bash
+   python scripts/find_similar_songs.py "happy upbeat songs for dancing"
+   ```
 
 ### Direct Python Setup
 
@@ -82,9 +98,54 @@ export AZURE_OPENAI_ENDPOINT="your_endpoint"
 
 3. **Run the system:**
 ```bash
+# First, process the song database
 python scripts/preprocess_songs.py
+
+# Then choose your interface:
+
+# Web Interface (Recommended)
+streamlit run scripts/app.py
+
+# OR Command Line Interface
 python scripts/find_similar_songs.py "romantic ballads"
 ```
+
+## 🎵 Available Scripts
+
+### 1. Data Preprocessing (`preprocess_songs.py`)
+Process and embed songs into the vector database:
+```bash
+# Process all songs
+python scripts/preprocess_songs.py
+
+# Process limited number of songs (for testing)
+python scripts/preprocess_songs.py --max-songs 10
+```
+
+### 2. Song Search (`find_similar_songs.py`)
+Search for songs via command line:
+```bash
+# Basic search
+python scripts/find_similar_songs.py "your query here"
+
+# Specify number of results
+python scripts/find_similar_songs.py "your query here" -n 10
+
+# Create Spotify playlist
+python scripts/find_similar_songs.py "your query here" -p
+```
+
+### 3. Web Interface (`app.py`)
+Launch the Streamlit web interface:
+```bash
+streamlit run scripts/app.py
+```
+Features:
+- User-friendly interface
+- Real-time song search
+- Adjustable number of songs (1-50)
+- One-click Spotify playlist creation
+- Clear result visualization
 
 ## 🧠 Multi-Field Embedding System
 

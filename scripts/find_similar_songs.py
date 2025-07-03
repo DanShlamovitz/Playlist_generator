@@ -18,7 +18,7 @@ from src.agents.query_enricher import QueryEnricher
 from src.agents.query_analyzer import QueryAnalyzer
 from src.utils.spotify import SpotifyPlaylistCreator
 
-async def find_similar_songs(query: str, k: int = 5, create_playlist: bool = False) -> List[str]:
+async def find_similar_songs(query: str, k: int = 50, create_playlist: bool = False) -> List[str]:
     """
     Find songs similar to the query using the multi-embedding approach.
     
@@ -51,6 +51,7 @@ async def find_similar_songs(query: str, k: int = 5, create_playlist: bool = Fal
         structured_output = await analyzer.analyze_query(enriched_query)
         print(f"📊 Structured query:\n{structured_output}\n")
 
+
         # Add missing importance fields with default values
         importance_fields = [f"{field}_importance" for field in multi_store.fields]
         for field in importance_fields:
@@ -59,6 +60,8 @@ async def find_similar_songs(query: str, k: int = 5, create_playlist: bool = Fal
 
         # Get number of requested songs, default to k if not specified
         number_of_songs = structured_output.get("number_of_requested_songs", k)
+        playlist_name = structured_output.get("playlist_name", "AI Generated Playlist")
+
         print(f"🎵 Number of songs requested: {number_of_songs}")
 
         # Step 3: Search for songs
@@ -73,7 +76,7 @@ async def find_similar_songs(query: str, k: int = 5, create_playlist: bool = Fal
             spotify_client = SpotifyPlaylistCreator()
             spotify_client.create_playlist(
                 songs=songs_for_spotify,
-                playlist_name=f"AI Generated Playlist",
+                playlist_name=playlist_name,
                 description=query,
                 public=True
             )
@@ -85,6 +88,7 @@ async def find_similar_songs(query: str, k: int = 5, create_playlist: bool = Fal
         print(f"❌ Error finding similar songs: {e}")
         traceback.print_exc()
         return []
+    
 
 async def main():
     """Main function to find and display similar songs."""

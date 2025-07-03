@@ -58,7 +58,7 @@ class QueryStructureModel(BaseModel):
     avoid_specificity: int = 0
 
     number_of_requested_songs: int = Field(description="The number of songs requested by the prompt. if there is not any number in spesific fields, set this field to 1")
-
+    playlist_name: Optional[str] = Field(description="The name of the playlist that the user wants to create from 2 to 7 words describning what the playlist is about.")
 class SongStructureModel(BaseModel):
     thinking: str = Field(description="Think cearfully about the meaning of each field to complete and complete each one accordingly, if you do not trust you kwnoledge complete te needs_more_info field and more info will be provided.")
     song_name: str = Field(description="The name of the song")
