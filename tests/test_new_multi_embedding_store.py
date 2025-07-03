@@ -213,7 +213,7 @@ async def test_multi_embedding_functionality():
     print(f"\n=== TESTING SEARCH WITH REAL SONG DATABASE ===\n")
     
     search_queries = [
-        "Quiero que me armes una playlist de 3 canciones de rock setentero para escuchar de artistas de cualquier parte del mundo, me gusta que las canciones tengan guitarras electricas y acusticas",
+        "ME VOY DE JODA GRODO CHAT DAME MUSICA DE FIESTA 20 TEMARDIUMS",
     ]
     
     query_enricher = QueryEnricher()
@@ -240,31 +240,33 @@ async def test_multi_embedding_functionality():
             print(f"El número de canciones solicitadas es: {number_of_songs}")
             
             # Calculate cosine similarities for visualization
-            print(f"📊 Calculating cosine similarities for visualization...")
-            similarities_by_field = multi_store.calculate_cosine_similarities_for_visualization(structured_output)
+            # print(f"📊 Calculating cosine similarities for visualization...")
+            #similarities_by_field = multi_store.calculate_cosine_similarities_for_visualization(structured_output)
             
             # Show which fields are being visualized
-            relevant_fields = list(similarities_by_field.keys())
-            if relevant_fields:
-                print(f"📈 Creating visualization graphs for relevant fields: {', '.join(relevant_fields)}")
-                create_cosine_similarity_graphs(similarities_by_field, search_query, i)
-            else:
-                print(f"📈 No relevant fields found (importance > 3) - skipping visualization")
+            # relevant_fields = list(similarities_by_field.keys())
+            # if relevant_fields:
+            #     print(f"📈 Creating visualization graphs for relevant fields: {', '.join(relevant_fields)}")
+            #     create_cosine_similarity_graphs(similarities_by_field, search_query, i)
+            # else:
+            #     print(f"📈 No relevant fields found (importance > 3) - skipping visualization")
             
             # Search for songs
             # sorted_song_names = multi_store.get_k_best_songs(structured_output, min(number_of_songs, 5))
-            sorted_song_names = multi_store.get_k_best_songs(structured_output, 10)
+            sorted_song_names = multi_store.get_k_best_songs(structured_output, min(number_of_songs, 20))
+
 
             # Convert song names to proper format for Spotify API
             songs_for_spotify = [{"song_name": song_name} for song_name in sorted_song_names]
+            # artists_for_spotify = [{"artist_name": artist_name} for artist_name in sorted_artists]
 
-            spotify_client = SpotifyPlaylistCreator()
-            spotify_client.create_playlist(
-                songs=songs_for_spotify,
-                playlist_name=f"PRIMERA PLAYLIST COMPLETAMENTE AI GENERATED",
-                description=search_query,
-                public=True
-            )
+            # spotify_client = SpotifyPlaylistCreator()
+            # spotify_client.create_playlist(
+            #     songs=songs_for_spotify,
+            #     playlist_name=f"PRIMERA PLAYLIST COMPLETAMENTE AI GENERATED",
+            #     description=search_query,
+            #     public=True
+            # )
             
             # Display results
             print(f"🔍 CANCIONES ENCONTRADAS:")
@@ -272,23 +274,6 @@ async def test_multi_embedding_functionality():
 
             print(sorted_song_names)
             
-            # if song_names and any(name != "Not a song" for name in song_names):
-            #     for j, (song_name, score) in enumerate(zip(song_names, scores), 1):
-            #         if song_name != "Not a song":
-            #             # Get song details from store
-            #             song_info = "Información no disponible"
-            #             for song in multi_store.song_data_by_id.values():
-            #                 if song["song_name"] == song_name:
-            #                     artist = song.get("artist_name", "Artista desconocido")
-            #                     song_info = f"Artista: {artist}"
-            #                     break
-                        
-            #             print(f"  🎵 {j}. '{song_name}'")
-            #             print(f"     {song_info}")
-            #             print(f"     Puntuación: {score:.4f}")
-            #             print()
-            # else:
-            #     print("  ❌ No se encontraron canciones relevantes")
             
         except Exception as e:
             print(f"❌ Error en búsqueda: {e}")

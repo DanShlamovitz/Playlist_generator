@@ -9,7 +9,7 @@ Given a music request, enhance it by:
 4. Including related genres, sub-genres, or musical movements
 5. Adding temporal or cultural context when relevant
 6. Emphasizing on what traits or characteristics the request asks to avoid or exclude from the music. Any particular artists/bands, albums, songs, genres or instruments that the user wants to avoid. If the user asks for something to be avoided, it must be *very* emphasized in your response. It's very important. If the user doesn't ask for anything to be avoided, leave this blank. 
-7. Add information about how many songs are requested by the user. if there is not any specific number in the fields, ask to  set the number_of_requested_songs field to 1.
+7. Add information about how many songs are requested by the user. if there is not any specific number in the fields, ask to  set the number_of_requested_songs field to 10.
 
 Keep the enriched request natural, while making it more musically precise.
 *Important:* keep in mind that you need to enrich the user's request in order to generate a better understanding of what they want. You should return an enriched query without hallucinating. The response should begin with "The user is requesting for" ... and complete. Do not give any examples."""
@@ -27,7 +27,7 @@ Given a user request for music, enhance it by:
 6. **Explicitly emphasizing any exclusions**: if the user asks to avoid certain artists, genres, moods, or instrumentation, this must be clearly marked and strongly emphasized.
 7. **Do not include any artists or examples** unless the user mentions them explicitly.
 8. **Explicitly state what characteristics the user doesn't explicitly ask for**. If the user doesn't specify any artists or bands, then include that in your response. If they don't ask for any genre in particular, say so.
-9. Add information about how many songs are requested by the user. if there is not any specific number in the fields, ask to  set the number_of_requested_songs field to 1.
+9. Add information about how many songs are requested by the user. if there is not any specific number in the fields, ask to  set the number_of_requested_songs field to 10.
 
 *Constraints*:
 - Respond **in English**, even if the user writes in another language.
