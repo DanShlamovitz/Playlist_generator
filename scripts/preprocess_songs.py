@@ -17,8 +17,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 load_dotenv()
 
 from src.agents.song_analyzer import SongAnalyzer
-from src.utils.embedding_store import EmbeddingStore
-from src.utils.multi_embedding_store import MultiEmbeddingStore
+from src.utils.new_multi_embedding_store import MultiEmbeddingStore
 from src.config import SONGS_CSV_PATH
 
 async def process_songs(songs_df: pd.DataFrame) -> List[Dict[str, Any]]:
@@ -38,7 +37,7 @@ async def process_songs(songs_df: pd.DataFrame) -> List[Dict[str, Any]]:
     
     for idx, song in songs_df.iterrows():
         song_data = song.to_dict()
-        print("Procesando cancion: ", song['cancion'])
+        print("Procesando cancion: ", song['track_title'])
         result = await analyzer.analyze_song(song_data)
         processed_songs.append(result)
     print("Procesamiento completado")    
@@ -55,12 +54,10 @@ async def main():
     processed_songs = await process_songs(songs_df)
     
     if processed_songs:
-        embedding_store = EmbeddingStore()
-        for song_data in processed_songs:
-            embedding_store.insert(song_data)
-        print("datos almacenados en el embedding store")
-    else:
-        print("No se procesó ninguna canción exitosamente")
+        embedding_store = MultiEmbeddingStore(load_existing=False)
+
+    embedding_store.insert_all_songs(processed_songs)
+    embedding_store.save_preprocessed_data()
 
 if __name__ == "__main__":
     asyncio.run(main()) 

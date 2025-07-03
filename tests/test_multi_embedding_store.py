@@ -130,7 +130,7 @@ async def test_multi_embedding_functionality():
                     structured_output[field] = 0.1
             
             # Search for songs
-            song_names, scores = multi_store.get_k_best_songs(structured_output, 5)
+            song_names, scores = multi_store.get_k_best_songs(structured_output, 1)
             
             # Display results
             print(f"🔍 CANCIONES ENCONTRADAS:")

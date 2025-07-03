@@ -6,7 +6,7 @@
 
     {
       "query": "Quiero una playlist de canciones de rock de los 90's de la banda nirvana",
-      "ground_truth_songs": ["Smell like teen spirit", "In bloom", "Come as you are", "Heart shaped box", "Lithium", "Polly", "Territorial pissings", "Drain you", "Lounge act", "Stay away", "Something in the way", "Serve the servants", "Heart-Shaped Box", "frances farmer will have her revenge on seattle", "very ape", "scentless apprentice", "Rape me", "Dumb","Milk it", "Pennyroyal tea", "Tourette's", "All apologies"] 
+      "ground_truth_songs": ["Smells like teen spirit", "In bloom", "Come as you are", "Heart shaped box", "Lithium", "Polly", "Territorial pissings", "Drain you", "Lounge act", "Stay away", "Something in the way", "Serve the servants", "Heart-Shaped Box", "frances farmer will have her revenge on seattle", "very ape", "scentless apprentice", "Rape me", "Dumb","Milk it", "Pennyroyal tea", "Tourette's", "All apologies"] 
     },
 
     {

@@ -9,7 +9,7 @@ os.makedirs(DATA_DIR, exist_ok=True)
 
 FAISS_INDEX_PATH = os.path.join(DATA_DIR, 'faiss_index.index')
 METADATA_PATH = os.path.join(DATA_DIR, 'faiss_metadata.pkl')
-SONGS_CSV_PATH = os.path.join(DATA_DIR, 'songs.csv')
+SONGS_CSV_PATH = os.path.join(DATA_DIR, 'test_scraped_songs.csv')
 FAISS_MULTI_VECTOR_PATH = os.path.join(DATA_DIR, "vector_stores")
 
 EMBEDDING_MODEL_NAME = "intfloat/e5-large-v2"

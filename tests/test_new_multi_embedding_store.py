@@ -198,19 +198,15 @@ async def test_multi_embedding_functionality():
     
     # Step 1: Create MultiEmbeddingStore (automatically loads existing data)
     print("1. Creating MultiEmbeddingStore...")
-    multi_store = MultiEmbeddingStore()
+    multi_store = MultiEmbeddingStore(load_existing=True)
     print(f"✅ MultiEmbeddingStore created!")
     
     # Step 2: Load songs from CSV (like preprocess_songs.py)
-    processed_songs = await process_and_load_songs(multi_store, max_songs=15)
-    
-    if processed_songs == 0:
-        print("❌ No songs were processed. Cannot continue with search tests.")
-        return
+    # processed_songs = await process_and_load_songs(multi_store, max_songs=15)
     
     # Step 3: Check vector stores status
     print(f"\n=== VECTOR STORES STATUS ===")
-    total_songs = len(multi_store.song_data_by_id.keys())
+    total_songs = len(multi_store.song_data_by_id.keys()) 
     print(f"📈 Total songs in store: {total_songs}")
     
     # Step 4: Test search algorithm with multiple queries
@@ -256,7 +252,8 @@ async def test_multi_embedding_functionality():
                 print(f"📈 No relevant fields found (importance > 3) - skipping visualization")
             
             # Search for songs
-            sorted_song_names = multi_store.get_k_best_songs(structured_output, min(number_of_songs, 5))
+            # sorted_song_names = multi_store.get_k_best_songs(structured_output, min(number_of_songs, 5))
+            sorted_song_names = multi_store.get_k_best_songs(structured_output, 10)
 
             # Convert song names to proper format for Spotify API
             songs_for_spotify = [{"song_name": song_name} for song_name in sorted_song_names]

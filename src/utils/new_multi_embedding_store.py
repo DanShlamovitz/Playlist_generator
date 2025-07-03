@@ -13,26 +13,21 @@ from dotenv import load_dotenv
 load_dotenv()
 EMBEDDING_DEPLOYMENT = os.getenv('EMBEDDING_DEPLOYMENT')
 class MultiEmbeddingStore:
-    def __init__(self):
-        self.embedding_model = AzureEmbeddingModel(EMBEDDING_DEPLOYMENT) #TODO mejorar el modelo de embeddings
+    def __init__(self, load_existing: bool = True):
+        self.embedding_model = AzureEmbeddingModel(EMBEDDING_DEPLOYMENT)
         self.fields = [
-            "song_name", #TODO descomentar si todo funcionas
-            "artist_name",
-            "artist_genre",
-            "time_period",
-            "mood",
-            "message",
-            "language",
-            "locale_or_culture",
-            "circumstance",
-            "length",
-            "instrumental",
-            "avoid",
+            "artist_name", "artist_genre", "time_period", "mood",
+            "message", "language", "locale_or_culture", "circumstance",
+            "length", "instrumental", "avoid",
         ]
         self.faiss_indices_by_field = {field : [] for field in self.fields}
         self.song_embeddings_by_field = {field : [] for field in self.fields}
+
+        if load_existing:
+            self._load_preprocessed_data()
     
     def insert_all_songs(self, all_analyzed_songs):
+        print(f"All analyzed songs:\n\nall_analyzed_songs")
         for song in all_analyzed_songs:
             print(f"\n\n------- CANCION ANALIZADA, HACIENDO LOS EMBEDDINGS E INSERTANDO LOS CAMPOS -----------------\n\n{song}")
             for field in self.fields:
@@ -47,6 +42,34 @@ class MultiEmbeddingStore:
             field_index = faiss.IndexFlatIP(self.embedding_model.embedding_dimension)
             field_index.add(all_field_embeddings)
             self.faiss_indices_by_field[field] = field_index
+
+    def save_preprocessed_data(self, output_dir=FAISS_MULTI_VECTOR_PATH):
+        os.makedirs(output_dir, exist_ok=True)
+
+        # Save FAISS indices
+        for field, index in self.faiss_indices_by_field.items():
+            faiss.write_index(index, os.path.join(output_dir, f"{field}.index"))
+
+        # Save embeddings and metadata with pickle
+        with open(os.path.join(output_dir, "song_embeddings.pkl"), "wb") as f:
+            pickle.dump(self.song_embeddings_by_field, f)
+        
+        with open(os.path.join(output_dir, "song_data_by_id.pkl"), "wb") as f:
+            pickle.dump(self.song_data_by_id, f)
+
+    def _load_preprocessed_data(self, input_dir=FAISS_MULTI_VECTOR_PATH):
+        for field in self.fields:
+            index_path = os.path.join(input_dir, f"{field}.index")
+            if os.path.exists(index_path):
+                self.faiss_indices_by_field[field] = faiss.read_index(index_path)
+            else:
+                print(f"[Warning] Index for field {field} not found.")
+
+        with open(os.path.join(input_dir, "song_embeddings.pkl"), "rb") as f:
+            self.song_embeddings_by_field = pickle.load(f)
+        
+        with open(os.path.join(input_dir, "song_data_by_id.pkl"), "rb") as f:
+            self.song_data_by_id = pickle.load(f)
 
     def k_nearest_songs(self, query, field, k):
         faiss.normalize_L2(query)
@@ -89,6 +112,7 @@ class MultiEmbeddingStore:
                 
                 # Calculate cosine similarities with all songs for this field
                 field_similarities = []
+                print(f"\n\nSong data by id: {self.song_data_by_id}\n\n")
                 for song_id, song_data in self.song_data_by_id.items():
                     song_embedding = self.song_embeddings_by_field[field][song_id]
                     faiss.normalize_L2(song_embedding.reshape(1, -1))
@@ -119,6 +143,11 @@ class MultiEmbeddingStore:
         # Search for the k best songs in the most specific field
         most_specific_field = relevant_fields[0][0]
         most_specific_field_query = self.embedding_model.get_embedding(enriched_query[f"{most_specific_field}"]).astype("float32").reshape(1, -1)
+
+        index = self.faiss_indices_by_field[most_specific_field]
+        print("Index dim :", index.d)                       # <-- FAISS dimension
+        print("query shape :", most_specific_field_query.shape)
+
         distances, best_song_indices = self.k_nearest_songs(most_specific_field_query, most_specific_field, k)
         song_embeddings_most_specific_field = [self.song_embeddings_by_field[most_specific_field][i] for i in best_song_indices]
         
@@ -141,18 +170,3 @@ class MultiEmbeddingStore:
         sorted_best_songs_by_name, sorted_scores = zip(*sorted_song_score_pairs)
         print(f"Mejores canciones: {sorted_best_songs_by_name}\nPuntajes: {sorted_scores}")
         return sorted_best_songs_by_name
-
-"""
-Idea de como mejorar el algoritmo de busqueda:
-
-1. Ordenamos los campos de la query segun su especificidad
-2. Definimos en qué índices nos va a interesar buscar según la importancia de cada campo de la query.
-   Solamente vamos a buscar canciones en los índices cuyos campos tienen más de 3 de score de importancia.
-3. En esas bases de datos, buscamos en orden de especificidad. Comenzamos buscando en la base de datos correspondiente al campo con
-   mayor especificidad las 200 canciones con mayor similitud coseno con la query en ese campo.
-4. Le asignamos un score a esas 200 canciones. Este score será la sumatoria de  score de importancia * similutd coseno. Pero a medida que vayamos
-   buscando en más índices, este score se va a ir actualizando. Nos va a quedar una sumatoria de importance_i * similitud_coseno_i.
-5. Repesamos todo según el índice de avoid. Le restamos al score de cada canción importance_avoid * similitud_coseno_avoid
-6. Ordenamos las canciones por score y las devolvemos.
-
-"""
