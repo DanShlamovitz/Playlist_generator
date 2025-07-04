@@ -1,11 +1,11 @@
 [
     {
-      "query": "Give me a 10 song playlist of jazz song performed by famous afroamerican trompeists  ",
+      "query": "Give me a 10 song playlist  song performed by trompeists with jazzy vibes  ",
       "ground_truth_songs": ["So What", "Freddie Freeloader", "Blue In Green", "All Blues", "Flamenco Sketches","Time Limit", "Tears Of The Star", "Space Road", "Midnight Rendezvous", "Far Away", "Swallow", "Dream Hill", "Black Joke"]
     },
 
     {
-      "query": "Give me a 14 song playlist of folk rock, rock, and alterative psycodelich",
+      "query": "Give me a 14 song playlist of folk rock, rock, and alterative psycodelich in english",
       "ground_truth_songs": ["Speak To Me", "Breathe", "On The Run", "Time", "Money", "Us And Them", "Any Colour You Like", "Brain Damage", "Eclipse", "Todas Las Hojas Son Del Viento", "Cementerio Club", "Por", "Superchería", "Las Sed Verdadera", "Cantata De Puentes Amarillos", "Bajan", "A Starosta, El Idiota", "Las Habladurías Del Mundo"] 
     },
 

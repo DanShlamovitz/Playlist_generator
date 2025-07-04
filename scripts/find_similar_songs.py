@@ -96,6 +96,8 @@ async def main():
     parser.add_argument("query", type=str, help="Search query describing the desired songs")
     parser.add_argument("--num-results", "-n", type=int, default=5, help="Maximum number of songs to return")
     parser.add_argument("--create-playlist", "-p", action="store_true", help="Create a Spotify playlist with the results")
+    parser.add_argument("--use-azure", "-a", action="store_true", help="Use Azure OpenAI embeddings")
+
     
     args = parser.parse_args()
     

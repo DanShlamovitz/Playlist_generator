@@ -13,8 +13,9 @@ from dotenv import load_dotenv
 load_dotenv()
 EMBEDDING_DEPLOYMENT = os.getenv('EMBEDDING_DEPLOYMENT')
 class MultiEmbeddingStore:
-    def __init__(self, load_existing: bool = True):
-        self.embedding_model = AzureEmbeddingModel(EMBEDDING_DEPLOYMENT)
+    def __init__(self, load_existing: bool = True, emb=None):
+        if emb: self.embedding_model = emb
+        else: self.embedding_model = AzureEmbeddingModel(EMBEDDING_DEPLOYMENT)
         self.fields = [
             "artist_name", "artist_genre", "time_period", "mood",
             "message", "language", "locale_or_culture", "circumstance",
