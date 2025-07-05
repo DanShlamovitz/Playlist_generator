@@ -3,7 +3,7 @@ import os
 import sys
 import asyncio
 import argparse
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Tuple, Optional
 from dotenv import load_dotenv
 import traceback
 
@@ -18,7 +18,13 @@ from src.agents.query_enricher import QueryEnricher
 from src.agents.query_analyzer import QueryAnalyzer
 from src.utils.spotify import SpotifyPlaylistCreator
 
-async def find_similar_songs(query: str, k: int = 50, create_playlist: bool = False) -> List[str]:
+async def find_similar_songs(
+    query: str, 
+    k: int = 50, 
+    create_playlist: bool = False,
+    conversation_history: List[str] = None,
+    interactive_callback: Optional[callable] = None
+) -> Tuple[List[str], str, bool]:
     """
     Find songs similar to the query using the multi-embedding approach.
     
@@ -26,9 +32,14 @@ async def find_similar_songs(query: str, k: int = 50, create_playlist: bool = Fa
         query (str): Search query describing the desired songs
         k (int): Number of similar songs to return
         create_playlist (bool): Whether to create a Spotify playlist with the results
+        conversation_history (List[str]): Previous conversation messages
+        interactive_callback (callable): Optional callback function to handle interactive enrichment
         
     Returns:
-        List[str]: List of similar song names
+        Tuple[List[str], str, bool]: 
+            - List of similar song names
+            - Next question to ask (if any)
+            - Whether the search was completed
     """
     try:
         # Step 1: Create MultiEmbeddingStore (load existing data)
@@ -39,18 +50,28 @@ async def find_similar_songs(query: str, k: int = 50, create_playlist: bool = Fa
         # Step 2: Process query through enricher and analyzer
         print("\n2. Processing query...")
         query_enricher = QueryEnricher()
-        analyzer = QueryAnalyzer()
 
-        # Enrich query
+        # Start interactive enrichment if callback is provided
+        current_query = query
+        next_question = ""
+        
+        # Check if we need more specificity
+        current_query, next_question = await query_enricher.interactive_enrichment(query, conversation_history)
+        
+        # If we have a question, return it without processing further
+        if next_question:
+            return [], next_question, False
+
+        # If no more questions, proceed with enrichment and search
         print("🔍 Enriching query...")
-        enriched_query = await query_enricher.enrich_query(query)
+        enriched_query = await query_enricher.enrich_query(current_query, conversation_history)
         print(f"✨ Enriched query:\n{enriched_query}\n")
 
         # Analyze query
+        analyzer = QueryAnalyzer()
         print("🧮 Analyzing query...")
         structured_output = await analyzer.analyze_query(enriched_query)
         print(f"📊 Structured query:\n{structured_output}\n")
-
 
         # Add missing importance fields with default values
         importance_fields = [f"{field}_importance" for field in multi_store.fields]
@@ -82,13 +103,12 @@ async def find_similar_songs(query: str, k: int = 50, create_playlist: bool = Fa
             )
             print("✅ Spotify playlist created!")
 
-        return sorted_song_names
+        return sorted_song_names, "", True
 
     except Exception as e:
         print(f"❌ Error finding similar songs: {e}")
         traceback.print_exc()
-        return []
-    
+        return [], "", False
 
 async def main():
     """Main function to find and display similar songs."""
@@ -98,20 +118,44 @@ async def main():
     parser.add_argument("--create-playlist", "-p", action="store_true", help="Create a Spotify playlist with the results")
     parser.add_argument("--use-azure", "-a", action="store_true", help="Use Azure OpenAI embeddings")
 
-    
     args = parser.parse_args()
     
     print("=== SONG SEARCH ===\n")
-    print(f"Query: '{args.query}'\n")
     
-    similar_songs = await find_similar_songs(args.query, args.num_results, args.create_playlist)
+    # Initialize conversation history
+    conversation_history = []
+    current_query = args.query
     
-    if similar_songs:
-        print("\n=== RESULTS ===")
-        for i, song_name in enumerate(similar_songs, 1):
-            print(f"{i}. {song_name}")
-    else:
-        print("\n❌ No songs found matching your query.")
+    while True:
+        print(f"\nQuery: '{current_query}'\n")
+        
+        # Try to find songs
+        similar_songs, next_question, is_complete = await find_similar_songs(
+            current_query,
+            args.num_results,
+            args.create_playlist,
+            conversation_history
+        )
+        
+        # If we have a next question, ask it and continue
+        if next_question:
+            print(f"\n{next_question}")
+            conversation_history.append(current_query)
+            current_query = input("Your answer: ")
+            continue
+            
+        # If we have results, show them
+        if similar_songs:
+            print("\n=== RESULTS ===")
+            for i, song_name in enumerate(similar_songs, 1):
+                print(f"{i}. {song_name}")
+            break
+        elif is_complete:
+            print("\n❌ No songs found matching your query.")
+            break
+        else:
+            print("\n❌ An error occurred. Please try again.")
+            break
 
 if __name__ == "__main__":
     asyncio.run(main()) 

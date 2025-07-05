@@ -1,9 +1,16 @@
 from pydantic import BaseModel, Field
-from typing import Optional, Literal
+from typing import Optional, Literal, List
 
 
 
 #hay que ver que onda el schema del modelo estructurado para ver si necesita elmsmo thinkikg o otro 
+class QuerySpecificityResponse(BaseModel):
+    """Model for checking if a query is specific enough."""
+    is_specific: bool = Field(description="Whether the query provides enough specific information")
+    missing_aspects: List[str] = Field(description="List of important aspects that are missing from the query")
+    suggested_questions: List[str] = Field(description="2-3 suggested follow-up questions to get more specific information")
+    explanation: str = Field(description="Brief explanation of why the query needs more information")
+
 class EnrichedQueryResponse(BaseModel):
     """Model for the enriched query response."""
     enriched_text: str = Field(default="", description="The enriched query text with additional musical context")
